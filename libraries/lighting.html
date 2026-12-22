@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0}</style>
+<title>Lighting Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Inter:wght@300;400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: an editing-bay lookbook. Each style is a live 16:9 frame (always dark, like footage) with its name, aliases and a copyable "ask" line. */
+:root{
+  --bg:#eceef2; --surface:#ffffff; --fg:#14171c; --muted:#59606c; --line:#d5d9e0;
+  --accent:#c8282d; --on-accent:#ffffff; --ask:#f3f4f7;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1013; --surface:#171a1f; --fg:#e7e9ed; --muted:#9aa1ad; --line:#272b32;
+  --accent:#ff5a5f; --on-accent:#1c0a0b; --ask:#1d2127; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1013; --surface:#171a1f; --fg:#e7e9ed; --muted:#9aa1ad; --line:#272b32;
+  --accent:#ff5a5f; --on-accent:#1c0a0b; --ask:#1d2127; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{padding-block:40px 8px;display:grid;gap:18px}
+.eyebrow{font:700 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);animation:rec 1.6s steps(1) infinite}
+@keyframes rec{50%{opacity:.25}}
+h1{font:850 clamp(40px,7vw,78px)/.95 var(--f-display);font-variation-settings:"wdth" 112;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{max-width:62ch;color:var(--muted);font-size:17px;margin:0}
+.recipe{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:12px;max-width:900px}
+.recipe h2{font:800 14px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;margin:0}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.parts li{font:500 13px/1 var(--f-body);padding:8px 10px;border-radius:6px;background:var(--ask);border:1px solid var(--line)}
+.parts b{font-family:var(--f-mono);font-size:11px;color:var(--accent);margin-right:6px}
+.recipe p{margin:0;color:var(--muted);font-size:14px}
+.recipe q{color:var(--fg);font-style:italic}
+nav.cats{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin-top:22px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.cats a{font:600 13px/1 var(--f-body);color:var(--fg);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+nav.cats a:hover,nav.cats a:focus-visible{border-color:var(--accent);outline:none}
+nav.cats a span{font-family:var(--f-mono);color:var(--muted);margin-left:4px;font-size:11px}
+section.cat{padding-block:36px 8px;scroll-margin-top:70px}
+section.cat>h2{font:800 clamp(24px,3.2vw,34px)/1.05 var(--f-display);font-variation-settings:"wdth" 108;margin:0 0 4px}
+section.cat>p{margin:0 0 20px;color:var(--muted);max-width:65ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.card.added{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.title{display:flex;align-items:baseline;gap:10px}
+.id{font:700 11px/1 var(--f-mono);color:var(--accent);letter-spacing:.06em}
+.card h3{font:800 19px/1.15 var(--f-display);font-variation-settings:"wdth" 104;margin:0}
+.aka{font-size:13px;color:var(--muted);margin:0}
+.aka b{font-weight:600;color:var(--fg)}
+.what{margin:0;font-size:14.5px}
+.seen{font-size:12.5px;color:var(--muted);margin:0}
+.ask{margin-top:auto;background:var(--ask);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px}
+.ask-l{font:700 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ask-t{font-size:13.5px;line-height:1.5;margin:0;user-select:all}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 12.5px/1 var(--f-body);padding:8px 11px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary,button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.primary{font-size:14px;padding:10px 16px}
+
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 28px;margin:0}
+.gloss div{padding:12px 0;border-top:1px solid var(--line)}
+.gloss dt{font:700 14.5px/1.3 var(--f-body)}
+.gloss dt small{font:500 11px var(--f-mono);color:var(--accent);margin-left:6px;letter-spacing:.04em}
+.gloss dd{margin:4px 0 0;color:var(--muted);font-size:14px}
+
+.foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.foot a{color:var(--accent);font-weight:600;text-decoration:none}
+.foot a:hover,.foot a:focus-visible{text-decoration:underline}
+
+/* tray */
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.12);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.tray-in{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tray-sum{font:600 14px var(--f-body);flex:1;min-width:180px}
+.tray-sum span{color:var(--muted);font-weight:400}
+.tray textarea{width:100%;min-height:110px;font:13px/1.5 var(--f-body);background:var(--ask);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;box-sizing:border-box}
+.tray-out{flex-basis:100%}
+.frame{position:relative;aspect-ratio:16/9;max-width:100%;overflow:hidden;background:#000;container-type:inline-size;isolation:isolate}
+.frame::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E")}
+.tc{position:absolute;top:3.5%;right:3%;z-index:4;font:500 1.9cqw/1 var(--f-mono);color:rgba(255,255,255,.55);letter-spacing:.05em}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+button.pri:hover{filter:brightness(1.08)}
+details.geek{font-size:12.5px;color:var(--muted);margin:0}
+details.geek summary{cursor:pointer;font:600 12px/1.4 var(--f-body);color:var(--muted);padding:2px 0}
+details.geek summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.geek p{margin:4px 0 0;padding:8px 10px;background:var(--ask);border:1px solid var(--line);border-radius:6px;font-size:12.5px}
+.scene{position:absolute;inset:0;z-index:0;background:#0b0d11}
+.stage{position:absolute;inset:0}
+.chip{position:absolute;left:3%;bottom:4.5%;z-index:5;font:700 1.9cqw/1.3 var(--f-mono);letter-spacing:.03em;color:#fff;background:rgba(0,0,0,.66);padding:.8cqw 1.4cqw;border-radius:.6cqw;border-left:.5cqw solid #ff5a5f;max-width:68%}
+.chip.b{border-left-color:#4fd1c5}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1}
+.dg{position:absolute;right:3%;bottom:4.5%;width:17%;aspect-ratio:1;z-index:5;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.22);border-radius:.8cqw}
+.dg svg{display:block;width:100%;height:100%}
+.ovl{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+
+@media (prefers-reduced-motion: reduce){.eyebrow::before{animation:none}.frame *,.frame *::before,.frame *::after{animation-iteration-count:1!important}}
+/* library link bar: the same row of links sits at the top of every page in the Film Library */
+.lib{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding-top:16px;font:600 13px/1 var(--f-body)}
+.lib a,.lib span{padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);text-decoration:none}
+.lib a:hover,.lib a:focus-visible{color:var(--fg);border-color:var(--accent);outline:none}
+.lib a.home{color:var(--accent);font-weight:700}
+.lib span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <nav class="lib" aria-label="Film Library pages">
+    <a class="home" href="index.html">← Film Library</a>
+    <a href="shots.html">1 Shots</a>
+    <span aria-current="page">2 Light</span>
+    <a href="effects.html">3 Effects</a>
+    <a href="captions.html">4 Words</a>
+  </nav>
+  <header class="top">
+    <div class="eyebrow">Playing live · 18 looks</div>
+    <h1>Lighting Library</h1>
+    <p class="lede">Light changes how a video feels. The same face can look friendly, scary or magical, just by moving a lamp. Every little video below turns lights on one at a time so you can see what each one does. Find the look you like, copy the words under it, and paste them to Claude.</p>
+    <div class="recipe">
+      <h2>How to use this page</h2>
+      <ul class="parts">
+        <li><b>1</b>Watch the little videos</li>
+        <li><b>2</b>Find one you like</li>
+        <li><b>3</b>Press Copy and paste it to Claude</li>
+      </ul>
+      <p>Want more than one? Press <b>Save to my list</b> on a few, then copy your whole list from the bar at the bottom.</p>
+    </div>
+  </header>
+
+  <nav class="cats" aria-label="Categories">
+    <a href="#basic">Basic setups<span>3</span></a>
+    <a href="#portrait">Face patterns<span>5</span></a>
+    <a href="#mood">Mood and color<span>5</span></a>
+    <a href="#source">Kinds of light<span>5</span></a>
+    <a href="#words">Words to know<span>10</span></a>
+  </nav>
+
+  <main id="sections"></main>
+
+  <section class="cat" id="words">
+    <h2>Words to know</h2>
+    <p>Handy words that people who light videos use. You can use them when you talk to Claude.</p>
+    <dl class="gloss">
+      <div><dt>Key, fill and back light</dt><dd>The key is the main light and the brightest. The fill is a softer light on the other side that makes the shadows less dark. The back light shines from behind and makes a bright edge around the person.</dd></div>
+      <div><dt>Ratio <small>key-to-fill</small></dt><dd>How much brighter the key is than the fill. A big ratio, like 8 to 1, gives dark, moody shadows. A small one, like 2 to 1, gives a soft, bright look.</dd></div>
+      <div><dt>Hard and soft light</dt><dd>Hard light comes from a small source and makes shadows with sharp edges, like the sun at noon. Soft light comes from a big source and makes shadows with fuzzy edges, like a cloudy day.</dd></div>
+      <div><dt>Diffusion</dt><dd>Something see-through and frosty, like a white sheet, put in front of a light to make it softer.</dd></div>
+      <div><dt>Bounce</dt><dd>Pointing a light at a white wall or card so the light bounces back onto the person. This makes a soft, gentle light.</dd></div>
+      <div><dt>Color temperature <small>Kelvin</small></dt><dd>How warm or cool a light looks. It is measured in Kelvin (K). 3200K is warm and orange, like a light bulb. 5600K is white-blue, like daylight.</dd></div>
+      <div><dt>Gels</dt><dd>Thin colored sheets that go over a light to change its color, like orange or teal.</dd></div>
+      <div><dt>Motivated light</dt><dd>Light that seems to come from something you can believe is in the scene, like a lamp or a window. It makes the picture feel real.</dd></div>
+      <div><dt>Negative fill</dt><dd>Putting something black next to the person to soak up light. It makes the shadow side darker and the look stronger.</dd></div>
+      <div><dt>Practicals</dt><dd>Real lights you can see in the picture, like a lamp, a TV or a string of fairy lights. They add glow and help the room feel real.</dd></div>
+    </dl>
+  </section>
+  <footer class="foot">Made by <a target="_blank" rel="noopener" href="https://x.com/AdamDesgns">@AdamDesgns</a>. Free to use and share.</footer>
+</div>
+
+<div class="tray" id="tray" hidden>
+  <div class="tray-in">
+    <div class="tray-sum" id="traySum"></div>
+    <div class="btns">
+      <button type="button" id="trayShow">Show my list</button>
+      <button type="button" id="trayCopy" class="pri">Copy my list</button>
+      <button type="button" id="trayClear">Clear</button>
+    </div>
+    <div class="tray-out" id="trayOut" hidden><textarea id="trayText" readonly aria-label="Your combined list"></textarea></div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const later=(st,ms,fn)=>{st._t.push(setTimeout(fn,ms));};
+function put(st,cls,mode){if(mode)st.classList.add(mode);const c=$('div','cap '+cls);st.appendChild(c);return c;}
+function raf(st,fn){const loop=t=>{if(fn(t)!==false)st._raf=requestAnimationFrame(loop);};st._raf=requestAnimationFrame(loop);}
+const clamp=(v,a,b)=>Math.max(a==null?0:a,Math.min(b==null?1:b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const seg=(t,a,b)=>ease(clamp((t-a)/(b-a)));
+
+const CATS=[
+ {id:'basic',name:'Basic setups',blurb:'Start here: one light, then two, then three. The tiny map in the corner shows where each light sits around the person.'},
+ {id:'portrait',name:'Face patterns',blurb:'Each of these makes a different shadow shape on the face. The shape depends on where the main light is.'},
+ {id:'mood',name:'Mood and color',blurb:'Bright or dark, warm or cool. These choices set the feeling of the whole video.'},
+ {id:'source',name:'Kinds of light',blurb:'What the light is like and where it seems to come from: hard, soft, a lamp, a window or the sun.'}
+];
+
+/* ---------- a tiny 3D head, lit one light at a time ---------- */
+const GW=320,GH=180,N=GW*GH;
+let GEO=null;const LC=new Map();
+function geo(){
+  if(GEO)return GEO;
+  const Z=new Float32Array(N),A=new Float32Array(N*3),SPK=new Float32Array(N),COV=new Uint8Array(N),NX=new Float32Array(N),NY=new Float32Array(N),NZ=new Float32Array(N),DN=new Float32Array(N);
+  const cx=160,cy=76,a=34,b=45,c=34;
+  const gs=(x,y,x0,y0,sx,sy,amp)=>{const u=(x-x0)/sx,v=(y-y0)/sy;return amp*Math.exp(-(u*u+v*v));};
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const p=y*GW+x;let z=0,mat=0;
+    const dx=(x-cx)/a,dy=(y-cy)/b,f=1-dx*dx-dy*dy;
+    const f2=1-Math.pow((x-cx)/(a+1.5),2)-Math.pow((y-cy)/(b+1.5),2);
+    const hl=46+36*Math.pow(Math.abs(x-cx)/a,3);
+    if(f>0){
+      z=c*Math.sqrt(f)+gs(x,y,cx,70,3,10,4.5)+gs(x,y,cx,88,5,5,9)+gs(x,y,cx-5,89,2.8,2.8,4)+gs(x,y,cx+5,89,2.8,2.8,4)
+       +gs(x,y,cx-12.5,62,8,2.6,3)+gs(x,y,cx+12.5,62,8,2.6,3)-gs(x,y,cx-12.5,70,6.5,4,3.5)-gs(x,y,cx+12.5,70,6.5,4,3.5)
+       +gs(x,y,cx,104,9,2.2,2.2)+gs(x,y,cx,117,7,4,2)+gs(x,y,cx-18,80,7,5,2)+gs(x,y,cx+18,80,7,5,2);
+      mat=1;
+    }
+    if(f2>0&&y<hl){const zh=(c+2)*Math.sqrt(f2)+.6*Math.sin(x*1.3+Math.sin(y*.4)*3);if(zh>z){z=zh;mat=2;}}
+    if(Math.abs(x-cx)<13&&y>=100&&y<150){const zn=15*Math.sqrt(1-Math.pow((x-cx)/13,2));if(zn>z){z=zn;mat=1;}}
+    const sdx=(x-160)/112,sdy=(y-190)/60,sf=1-sdx*sdx-sdy*sdy;
+    if(sf>0){const zs=36*Math.sqrt(sf);if(zs>z){z=zs;mat=3;}}
+    Z[p]=z;COV[p]=mat?1:0;DN[p]=(Math.random()-.5)*2.4;
+    let r=0,g=0,bl=0,sp=0;
+    if(mat===1){r=.78;g=.49;bl=.36;sp=.13;
+      if(f>0&&y<125){
+        for(let s=-1;s<=1;s+=2){
+          const ex=cx+12.5*s,e=Math.pow((x-ex)/5.6,2)+Math.pow((y-70)/2.8,2);
+          if(e<1){r=.8;g=.78;bl=.74;sp=.35;const ir=Math.pow((x-ex)/2.7,2)+Math.pow((y-70)/2.7,2);if(ir<1){r=.05;g=.04;bl=.035;sp=.6;if(ir<.2){r=.01;g=.01;bl=.01;}}}
+          else if(e<1.9&&y<71){r=.2;g=.12;bl=.1;}
+          const bx=(x-ex)/8;if(Math.abs(bx)<1){const yb=61-2*(1-bx*bx);if(Math.abs(y-yb)<1.7){r=.05;g=.035;bl=.03;}}
+          if(Math.pow((x-(cx+s*4.2))/1.6,2)+Math.pow((y-90)/1.1,2)<1){r=.22;g=.12;bl=.09;}
+        }
+        const ly=(y-104)/3.4;
+        if(Math.abs(x-cx)<9*Math.sqrt(Math.max(0,1-ly*ly))){r=.58;g=.24;bl=.22;sp=.25;}
+        if(Math.abs(y-103.6)<.6&&Math.abs(x-cx)<8.5){r=.2;g=.07;bl=.07;}
+      }
+    }else if(mat===2){const k=.8+.4*(.5+.5*Math.sin(x*1.1+Math.sin(y*.5)*2));r=.055*k;g=.04*k;bl=.032*k;sp=.35;}
+    else if(mat===3){r=.09;g=.12;bl=.19;sp=.05;}
+    A[3*p]=r;A[3*p+1]=g;A[3*p+2]=bl;SPK[p]=sp;
+  }
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const p=y*GW+x;if(!COV[p])continue;
+    const zl=x>0?Z[p-1]:0,zr=x<GW-1?Z[p+1]:0,zu=y>0?Z[p-GW]:0,zd=y<GH-1?Z[p+GW]:0;
+    const gx=(zr-zl)/2,gy=(zd-zu)/2,inv=1/Math.sqrt(gx*gx+gy*gy+1);NX[p]=-gx*inv;NY[p]=-gy*inv;NZ[p]=inv;}
+  GEO={Z:Z,A:A,SPK:SPK,COV:COV,NX:NX,NY:NY,NZ:NZ,DN:DN};
+  return GEO;
+}
+function dirOf(az,el){const a=az*Math.PI/180,e=el*Math.PI/180;return [Math.sin(a)*Math.cos(e),-Math.sin(e),Math.cos(a)*Math.cos(e)];}
+function boxBlur(src){const tmp=new Float32Array(N),out=new Float32Array(N);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let s=0,c=0;for(let k=-2;k<=2;k++){const xx=x+k;if(xx<0||xx>=GW)continue;s+=src[y*GW+xx];c++;}tmp[y*GW+x]=s/c;}
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){let s=0,c=0;for(let k=-2;k<=2;k++){const yy=y+k;if(yy<0||yy>=GH)continue;s+=tmp[yy*GW+x];c++;}out[y*GW+x]=s/c;}
+  return out;}
+function litArr(az,el,soft){
+  const key=az+'|'+el+'|'+soft;let r=LC.get(key);if(r)return r;
+  const G=geo(),Z=G.Z;let d=new Float32Array(N),sp=new Float32Array(N);
+  const ns=soft<.08?1:(soft<.4?5:7),spread=soft*30,dirs=[];
+  for(let s=0;s<ns;s++){let da=0,de=0;if(s>0){const ang=(s-1)/(ns-1)*Math.PI*2;da=Math.cos(ang)*spread;de=Math.sin(ang)*spread;}dirs.push(dirOf(az+da,el+de));}
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const p=y*GW+x;if(!G.COV[p])continue;
+    const nx=G.NX[p],ny=G.NY[p],nz=G.NZ[p],z0=Z[p];let sd=0,ss=0;
+    for(let s=0;s<ns;s++){const L=dirs[s];const w=L[2]<.05?.45:.06;const ndl=(nx*L[0]+ny*L[1]+nz*L[2]+w)/(1+w);if(ndl<=0)continue;
+      let sh=0;
+      for(let t=2;t<95;t+=2.5){const xx=Math.round(x+L[0]*t),yy=Math.round(y+L[1]*t);if(xx<0||yy<0||xx>=GW||yy>=GH)break;const zz=z0+L[2]*t;if(zz>60)break;if(Z[yy*GW+xx]>zz+.7){sh=1;break;}}
+      if(sh)continue;
+      sd+=ndl;
+      const hz=L[2]+1,hl=Math.sqrt(L[0]*L[0]+L[1]*L[1]+hz*hz),ndh=Math.max(0,(nx*L[0]+ny*L[1]+nz*hz)/hl);ss+=Math.pow(ndh,14);
+    }
+    d[p]=sd/ns;sp[p]=ss/ns;}
+  if(soft>.35){d=boxBlur(d);sp=boxBlur(sp);}
+  r={d:d,sp:sp};LC.set(key,r);return r;
+}
+
+const WH=[1,.98,.95];
+const wg=(base,hot,hx,hy,hr)=>(x,y)=>{const u=(x-hx)/hr,v=(y-hy)/(hr*.7),k=Math.exp(-(u*u+v*v));return [base[0]+(hot[0]-base[0])*k,base[1]+(hot[1]-base[1])*k,base[2]+(hot[2]-base[2])*k];};
+const rp=(t,a,b)=>seg(t,a,b);
+
+function lightCard(st,o){
+  const G=geo();
+  const cv=document.createElement('canvas');cv.width=GW;cv.height=GH;st.appendChild(cv);
+  const ctx=cv.getContext('2d'),img=ctx.createImageData(GW,GH),D8=img.data;
+  const lights=o.lights.map(l=>{const L=Object.assign({wall:0,gain:1,col:WH,soft:.3,size:6},l);L.keys=l.keys||[{az:l.az,el:l.el}];L.lab=l.lab||l.id.slice(0,1);L.arr=l.wallOnly?[]:L.keys.map(k=>litArr(k.az,k.el,L.soft));return L;});
+  const WB=new Float32Array(N*3);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){const c=o.wall(x,y),p=3*(y*GW+x);WB[p]=c[0];WB[p+1]=c[1];WB[p+2]=c[2];}
+  const EM=(o.emit||[]).map(e=>{const m=new Float32Array(N);for(let y=0;y<GH;y++)for(let x=0;x<GW;x++)m[y*GW+x]=e.fn(x,y);return {m:m,col:e.col,gain:e.gain==null?1:e.gain,I:e.I};});
+  const S={I:{},u:{},wall:o.wallAmb==null?.1:o.wallAmb,amb:o.amb==null?.01:o.amb};
+  /* top-down map */
+  const dg=$('div','dg');
+  let svg='<svg viewBox="0 0 100 100" aria-hidden="true"><rect data-k="bar" x="20" y="3" width="60" height="5" rx="1.5" fill="#fff" opacity=".1"/><ellipse cx="50" cy="44" rx="15" ry="6" fill="#6b7280"/><circle cx="50" cy="44" r="8.5" fill="#9aa1ad"/><path d="M50 57 L45 50.5 L55 50.5Z" fill="#c9ced6"/><rect x="42" y="88" width="16" height="8" rx="1.5" fill="#cbd0d8"/><path d="M45 88 L55 88 L50 82Z" fill="#cbd0d8"/>';
+  lights.filter(l=>!l.wallOnly).forEach(l=>{svg+='<g data-l="'+l.id+'"><line stroke-dasharray="2 2" stroke-width="1.2" stroke="#ffd36b"/><circle r="'+l.size+'" fill="#3a3f48"/><text text-anchor="middle" dy="2.2" font-size="6.5" font-weight="700" font-family="monospace" fill="#111">'+l.lab+'</text></g>';});
+  dg.innerHTML=svg+'</svg>';st.appendChild(dg);
+  const bar=dg.querySelector('[data-k="bar"]');
+  const mk=lights.filter(l=>!l.wallOnly).map(l=>({l:l,g:dg.querySelector('[data-l="'+l.id+'"]')}));mk.forEach(m=>{m.line=m.g.querySelector('line');m.circ=m.g.querySelector('circle');});
+  const chip=$('div','chip');st.appendChild(chip);
+  let ovEl=null;
+  if(o.over){ovEl=document.createElementNS('http://www.w3.org/2000/svg','svg');ovEl.setAttribute('class','ovl');ovEl.setAttribute('viewBox','0 0 320 180');ovEl.setAttribute('preserveAspectRatio','none');ovEl.innerHTML=o.over;st.appendChild(ovEl);}
+  let t0=null,last='';
+  const gam=v=>v<=0?0:v>=1?255:Math.sqrt(v)*255;
+  function frame(ms){
+    if(t0===null)t0=ms;const t=ms-t0;
+    S.I={};S.u={};
+    const txt=o.tl(t,S);
+    if(txt!==last){last=txt;chip.textContent=txt;}
+    const act=[];let wr=S.wall,wg2=S.wall,wb=S.wall;
+    lights.forEach(l=>{const I=S.I[l.id]||0;
+      wr+=I*l.wall*l.col[0];wg2+=I*l.wall*l.col[1];wb+=I*l.wall*l.col[2];
+      if(l.wallOnly||I<.002)return;
+      const u=Math.max(0,Math.min(l.keys.length-1,S.u[l.id]||0)),i0=Math.floor(u),i1=Math.min(i0+1,l.keys.length-1),f=u-i0;
+      act.push({d0:l.arr[i0].d,s0:l.arr[i0].sp,d1:l.arr[i1].d,s1:l.arr[i1].sp,f:f,I:I,cr:l.col[0]*l.gain,cg:l.col[1]*l.gain,cb:l.col[2]*l.gain});});
+    const ea=EM.map(e=>{const I=(typeof e.I==='string'?(S.I[e.I]||0):typeof e.I==='function'?e.I(t,S):(e.I==null?1:e.I))*e.gain;return {m:e.m,r:e.col[0]*I,g:e.col[1]*I,b:e.col[2]*I};}).filter(e=>e.r+e.g+e.b>.002);
+    const na=act.length,A=G.A,SPK=G.SPK,COV=G.COV,DN=G.DN,amb=S.amb;
+    for(let p=0;p<N;p++){let r,g,b;
+      if(COV[p]){const ar=A[3*p],ag=A[3*p+1],ab=A[3*p+2],spk=SPK[p];r=amb*ar;g=amb*ag;b=amb*ab;
+        for(let k=0;k<na;k++){const a=act[k];let d,s;if(a.f>0){d=a.d0[p]*(1-a.f)+a.d1[p]*a.f;s=a.s0[p]*(1-a.f)+a.s1[p]*a.f;}else{d=a.d0[p];s=a.s0[p];}
+          const di=a.I*d,si=a.I*s*spk;r+=ar*di*a.cr+si*a.cr;g+=ag*di*a.cg+si*a.cg;b+=ab*di*a.cb+si*a.cb;}
+      }else{r=WB[3*p]*wr;g=WB[3*p+1]*wg2;b=WB[3*p+2]*wb;
+        for(let k=0;k<ea.length;k++){const e=ea[k],m=e.m[p];if(m>0){r+=m*e.r;g+=m*e.g;b+=m*e.b;}}}
+      const q=4*p,dn=DN[p];D8[q]=gam(r)+dn;D8[q+1]=gam(g)+dn;D8[q+2]=gam(b)+dn;D8[q+3]=255;}
+    ctx.putImageData(img,0,0);
+    /* map */
+    bar.setAttribute('opacity',(.1+.9*Math.min(1,(wr+wg2+wb)/3)).toFixed(2));
+    mk.forEach(m=>{const l=m.l,I=S.I[l.id]||0,u=Math.max(0,Math.min(l.keys.length-1,S.u[l.id]||0)),i0=Math.floor(u),i1=Math.min(i0+1,l.keys.length-1),f=u-i0;
+      const az=lerp(l.keys[i0].az,l.keys[i1].az,f)*Math.PI/180,x=50+34*Math.sin(az),y=44+34*Math.cos(az);
+      m.g.setAttribute('transform','translate('+x.toFixed(1)+' '+y.toFixed(1)+')');
+      m.line.setAttribute('x2',(50-x).toFixed(1));m.line.setAttribute('y2',(44-y).toFixed(1));m.line.setAttribute('opacity',Math.min(1,I).toFixed(2));
+      m.circ.setAttribute('fill',I>.03?'rgb('+Math.round(255*l.col[0])+','+Math.round(255*l.col[1])+','+Math.round(255*l.col[2])+')':'#3a3f48');});
+    if(o.tick)o.tick(t,S,ovEl);
+    return t<o.dur;
+  }
+  frame(performance.now());
+  raf(st,frame);
+  return o.dur+400;
+}
+
+const TRI='<polygon data-k="tri" points="168,80 187,76 177,97" fill="none" stroke="#ff5a5f" stroke-width="1.4" stroke-dasharray="3 2" opacity="0"/><text data-k="trit" x="196" y="88" font-size="7" font-family="monospace" font-weight="700" fill="#fff" opacity="0">small triangle of light</text>';
+
+const D=[
+/* ---------- BASIC ---------- */
+{cat:'basic',name:'Flat light',aka:'Front light, even light, ring-light look',
+ what:'The light sits right by the camera, so there are almost no shadows. The face looks smooth but a little flat, like a school photo.',
+ seen:'Ring-light selfie videos, vlogs, and passport photos',
+ geek:'The light is at the camera position (0 degrees) and a little above. With no shadows, a face has very little depth.',
+ ask:'Flat front lighting: one soft light directly beside the camera lens and slightly above eye height, pointing straight at the face, almost no shadows, plain grey background.',
+ run:st=>lightCard(st,{dur:7200,lights:[{id:'K',lab:'L',keys:[{az:-60,el:25},{az:-28,el:12},{az:0,el:4}],soft:.5,wall:.25,size:8}],amb:.03,wall:wg([.5,.5,.52],[.62,.62,.64],160,70,170),wallAmb:.3,
+  tl:(t,S)=>{S.I.K=rp(t,300,900);S.u.K=2*rp(t,1500,4300);return t<1500?'LIGHT FROM THE SIDE: shadows show the shape':t<4300?'MOVING THE LIGHT TO THE CAMERA':'FLAT: the shadows are gone';}})},
+{cat:'basic',name:'Three-point lighting',aka:'Key, fill and back light, classic setup',
+ what:'Three lights work as a team. The big one lights the face, a softer one fills the dark side, and one from behind makes a bright edge around the person.',
+ seen:'Interviews, news shows, and most movie and TV scenes',
+ geek:'Key about 40 degrees to one side and above, fill on the other side at about half the strength or less, back light behind and above, aimed at the shoulders and hair.',
+ ask:'Three-point lighting: key light 40 degrees to the left and above eye level, soft fill light on the right at about one third of the key strength, back light behind and above the subject, dark neutral background.',
+ run:st=>lightCard(st,{dur:7600,lights:[{id:'K',az:-40,el:30,soft:.35},{id:'F',az:42,el:8,soft:.9,col:[.85,.92,1]},{id:'B',az:152,el:42,soft:.15,wall:.1}],amb:.006,wall:wg([.35,.36,.4],[.6,.62,.68],160,80,120),wallAmb:.07,
+  tl:(t,S)=>{S.I.K=rp(t,500,1100);S.I.F=.32*rp(t,2500,3100);S.I.B=.9*rp(t,4500,5100);return t<2400?'KEY: the main light, from the side and above':t<4400?'FILL: softer, so the shadow is not so dark':'BACK LIGHT: a bright edge on hair and shoulders';}})},
+{cat:'basic',name:'Key light only',aka:'Single light, one-light setup',
+ what:'Just one light and nothing else. The side facing the light is bright and the other side falls into deep shadow.',
+ seen:'Film noir movies and dramatic portraits',
+ geek:'One light, no fill. The ratio between the lit side and the shadow side is very large.',
+ ask:'Key light only: a single light 45 degrees to the left and above eye level, no fill light and no bounce, the shadow side of the face stays dark, dim background.',
+ run:st=>lightCard(st,{dur:6400,lights:[{id:'K',keys:[{az:-55,el:30},{az:-38,el:40}],soft:.3,wall:.12,size:7}],amb:.004,wall:wg([.35,.36,.4],[.6,.62,.68],200,80,120),wallAmb:.07,
+  tl:(t,S)=>{S.I.K=rp(t,500,1200);S.u.K=.5+.5*Math.sin(t/1500);return 'ONE LIGHT ONLY: the far side goes dark';}})},
+
+/* ---------- PORTRAIT ---------- */
+{cat:'portrait',name:'Rembrandt lighting',aka:'Triangle light, 45-degree light',
+ what:'The light comes from high on one side. The cheek far from the light gets a small triangle of light under the eye, like in an old painting.',
+ seen:'Dramatic movie scenes and portraits. It is named after the painter Rembrandt, who used it a lot.',
+ geek:'Key about 45 degrees to the side and 45 degrees up. The shadow of the nose joins the cheek shadow and leaves a triangle no wider than the eye.',
+ ask:'Rembrandt lighting: key light 45 degrees to the side and above, leaving a small triangle of light on the shadow-side cheek under the eye, no fill, dark background.',
+ run:st=>lightCard(st,{dur:7000,lights:[{id:'K',keys:[{az:-15,el:15},{az:-35,el:32},{az:-52,el:42}],soft:.12,wall:.1,size:6}],amb:.006,wall:wg([.3,.3,.34],[.5,.5,.56],210,80,110),wallAmb:.06,over:TRI,
+  tl:(t,S)=>{S.I.K=rp(t,300,800);S.u.K=2*rp(t,1200,4200);return t<4200?'MOVE THE LIGHT: out to the side and up':'REMBRANDT: a small triangle of light on the far cheek';},
+  tick:(t,S,ov)=>{const a=rp(t,4300,4900);ov.querySelector('[data-k="tri"]').setAttribute('opacity',a);ov.querySelector('[data-k="trit"]').setAttribute('opacity',a);}})},
+{cat:'portrait',name:'Split lighting',aka:'Side light, half-and-half light',
+ what:'The light comes from the side and lights exactly half of the face. The other half is in shadow. It looks mysterious or two-sided.',
+ seen:'Villains, mystery characters, and film noir',
+ geek:'The key sits at 90 degrees, directly to the side of the face, about level with the eyes.',
+ ask:'Split lighting: one light 90 degrees to the side at about eye height, lighting exactly half of the face, the other half in shadow, no fill, dark background.',
+ run:st=>lightCard(st,{dur:6400,lights:[{id:'K',keys:[{az:-55,el:12},{az:-90,el:4}],soft:.06,wall:.08,size:6}],amb:.004,wall:wg([.3,.3,.34],[.5,.5,.56],210,80,110),wallAmb:.05,
+  tl:(t,S)=>{S.I.K=rp(t,300,800);S.u.K=rp(t,1200,3500);return t<3500?'MOVE THE LIGHT TO THE SIDE':'SPLIT: half the face lit, half in shadow';}})},
+{cat:'portrait',name:'Loop lighting',aka:'Short shadow, everyday portrait light',
+ what:'The light is a little to the side and a little high. The nose makes a small loop of shadow on the cheek. It is flattering and looks natural.',
+ seen:'Everyday portrait photos and TV interviews',
+ geek:'Key about 30 to 40 degrees to the side and slightly above. The nose shadow should not touch the shadow of the cheek.',
+ ask:'Loop lighting: key light about 35 degrees to the side and slightly above eye level, creating a small loop-shaped nose shadow on the cheek that does not join the cheek shadow, soft fill on the other side.',
+ run:st=>lightCard(st,{dur:7200,lights:[{id:'K',keys:[{az:0,el:22},{az:-34,el:30}],soft:.25,wall:.1,size:6},{id:'F',az:40,el:6,soft:.9,col:[.85,.92,1],size:7}],amb:.01,wall:wg([.3,.3,.34],[.5,.5,.56],200,80,120),wallAmb:.06,
+  tl:(t,S)=>{S.I.K=rp(t,300,800);S.u.K=rp(t,1200,3600);S.I.F=.22*rp(t,4800,5400);return t<3600?'MOVE THE LIGHT A LITTLE TO THE SIDE':t<4800?'LOOP: a small nose shadow on the cheek':'ADD A SOFT FILL: the shadow side gets lighter';}})},
+{cat:'portrait',name:'Butterfly lighting',aka:'Paramount lighting, beauty light',
+ what:'The light is high and right in front of the face. It leaves a small butterfly-shaped shadow under the nose and under the chin. It makes faces look glamorous.',
+ seen:'Old Hollywood movie portraits and beauty videos. Paramount is the movie studio that made it famous.',
+ geek:'Key above and directly in front of the camera, about 50 degrees up. A white card or reflector below the face fills in the chin shadow.',
+ ask:'Butterfly lighting: soft key light directly in front of the face and high above, about 50 degrees up, a small butterfly-shaped shadow under the nose, optional white reflector below the chin.',
+ run:st=>lightCard(st,{dur:7200,lights:[{id:'K',az:0,el:54,soft:.3,wall:.1,size:7},{id:'R',lab:'W',az:0,el:-32,soft:1,size:8}],amb:.008,wall:wg([.3,.3,.34],[.5,.5,.56],160,80,130),wallAmb:.06,
+  tl:(t,S)=>{S.I.K=rp(t,300,900);S.I.R=.3*rp(t,4200,4800);return t<4200?'HIGH LIGHT IN FRONT: shadows under nose and chin':'ADD A WHITE CARD BELOW: the chin shadow fills in';}})},
+{cat:'portrait',name:'Rim light',aka:'Back light, edge light, hair light',
+ what:'A light from behind draws a bright glowing edge around the hair and shoulders. It makes the person stand out from a dark background.',
+ seen:'Music videos, sci-fi and thriller scenes, and interviews',
+ geek:'The light sits behind and above the person, at about 150 degrees from the camera. A little fill from the front keeps the face visible.',
+ ask:'Rim lighting: a hard light behind and above the subject at about 150 degrees from camera, creating a bright edge on the hair and shoulders, very dim front fill, dark background.',
+ run:st=>lightCard(st,{dur:6800,lights:[{id:'B',az:150,el:35,soft:.2,wall:.12},{id:'F',az:0,el:5,soft:1,col:[.7,.8,1],size:8}],amb:.004,wall:wg([.25,.26,.3],[.45,.47,.55],160,70,140),wallAmb:.05,
+  tl:(t,S)=>{S.I.B=1.1*rp(t,300,900);S.I.F=.14*rp(t,3600,4200);return t<3600?'BACK LIGHT ONLY: a glowing edge':'ADD A LITTLE FRONT LIGHT: now we see the face too';}})},
+
+/* ---------- MOOD ---------- */
+{cat:'mood',name:'Silhouette',aka:'Backlit shape, shadow figure',
+ what:'The background is bright and the person is not lit at all. They turn into a flat black shape, like a shadow puppet.',
+ seen:'Sunsets, spy and mystery scenes, and movie title sequences',
+ geek:'Light only the background and keep all light off the person. Expose the camera for the bright background so the subject goes black.',
+ ask:'Silhouette: a bright warm background light and no light on the person, the subject is a solid black shape with a clear outline, expose for the background.',
+ run:st=>lightCard(st,{dur:6400,lights:[{id:'BG',lab:'B',wallOnly:true,wall:1,col:[1,.72,.42]}],amb:.0015,wall:wg([.6,.6,.6],[1,1,1],160,60,140),wallAmb:0,
+  tl:(t,S)=>{S.I.BG=.2+.9*rp(t,300,2800);return 'LIGHT ONLY THE BACKGROUND: the person becomes a black shape';}})},
+{cat:'mood',name:'High-key lighting',aka:'Bright and airy, shadowless look',
+ what:'Everything is bright and soft, with a white background and very few shadows. It feels happy, clean and friendly.',
+ seen:'Comedies, ads, beauty videos, and tech product videos',
+ geek:'Key and fill are almost equal in strength (a low ratio, such as 2 to 1), and the background is lit too.',
+ ask:'High-key lighting: big soft key and fill lights at nearly equal strength, a bright white evenly lit background, very light shadows, cheerful clean look.',
+ run:st=>lightCard(st,{dur:7000,lights:[{id:'K',az:-22,el:22,soft:.85,size:8},{id:'F',az:30,el:8,soft:.9,size:8},{id:'BG',lab:'B',wallOnly:true,wall:1}],amb:.2,wall:wg([.9,.9,.92],[.95,.95,.97],160,80,200),wallAmb:0,
+  tl:(t,S)=>{S.I.BG=1.05*rp(t,300,900);S.I.K=.85*rp(t,2200,2800);S.I.F=.8*rp(t,4000,4600);return t<2200?'LIGHT THE BACKGROUND':t<4000?'ADD A SOFT KEY':'SOFT FILL TOO: bright and shadow-free';}})},
+{cat:'mood',name:'Low-key lighting',aka:'Chiaroscuro, dark moody light',
+ what:'Mostly dark, with one hard light making bright patches and deep shadows. It feels serious, scary or mysterious.',
+ seen:'Film noir, horror movies and thrillers. Chiaroscuro is Italian for light-dark. Painters like Caravaggio were famous for it.',
+ geek:'Use a high ratio (8 to 1 or more), a hard light, no fill, and keep the light off the background.',
+ ask:'Low-key lighting: one hard light high and to the side, no fill, a very large ratio between light and dark, the background almost black, deep shadows covering most of the face.',
+ run:st=>lightCard(st,{dur:7000,lights:[{id:'K',keys:[{az:-70,el:48},{az:-54,el:36}],soft:.1,size:5}],amb:.002,wall:wg([.2,.2,.22],[.3,.3,.33],200,70,100),wallAmb:.02,
+  tl:(t,S)=>{S.I.K=rp(t,300,1000);S.u.K=.5+.5*Math.sin(t/2000);return 'ONE HARD LIGHT IN A DARK ROOM';}})},
+{cat:'mood',name:'Under-lighting',aka:'Horror light, flashlight-under-the-chin look',
+ what:'The light shines up from below, like a flashlight under your chin at a campfire. Shadows go the wrong way, so the face looks creepy.',
+ seen:'Horror movies and spooky campfire stories',
+ geek:'Real light almost always comes from above, so light from below looks unnatural. A greenish tint makes it feel sicker.',
+ ask:'Under-lighting: one hard light below the face pointing up at about 45 degrees, slightly green tint, shadows pointing upward from the nose and brows, a flicker, nearly black background.',
+ run:st=>lightCard(st,{dur:6400,lights:[{id:'K',az:0,el:-48,soft:.2,col:[.8,1,.85],size:6}],amb:.004,wall:wg([.12,.14,.12],[.2,.24,.2],160,90,100),wallAmb:.03,
+  tl:(t,S)=>{S.I.K=rp(t,400,1100)*(.9+.1*Math.sin(t/60)*Math.sin(t/310));return 'LIGHT FROM BELOW: the shadows go the wrong way';}})},
+{cat:'mood',name:'Color contrast',aka:'Teal and orange, warm and cool light',
+ what:'One warm orange light and one cool blue-green light, on opposite sides. The two colors pop against each other.',
+ seen:'Action movie posters and trailers, and music videos',
+ geek:'Orange and teal sit on opposite sides of the color wheel. Colored sheets called gels go over the lights to make the colors.',
+ ask:'Teal and orange color contrast: warm orange key light on the left, cool teal light from the right side, teal-tinted dark background, strong color separation on the face.',
+ run:st=>lightCard(st,{dur:7000,lights:[{id:'K',az:-55,el:22,soft:.3,col:[1,.6,.28],size:7},{id:'T',az:68,el:14,soft:.35,col:[.15,.72,.85],size:7}],amb:.006,wall:wg([.05,.18,.2],[.12,.4,.45],230,70,120),wallAmb:.7,
+  tl:(t,S)=>{S.I.K=rp(t,400,1000);S.I.T=.85*rp(t,3000,3600);return t<3000?'WARM KEY: an orange light':'COOL SIDE LIGHT: a teal light from the other side';}})},
+
+/* ---------- SOURCE ---------- */
+{cat:'source',name:'Hard vs soft light',aka:'Sharp shadows and soft shadows',
+ what:'A small light makes hard shadows with sharp edges. A big light makes soft shadows with fuzzy edges. Watch the shadow under the nose and chin change.',
+ seen:'Hard: noon sun and flashlights. Soft: cloudy days and big windows.',
+ geek:'The bigger the light is compared to the person, the softer the shadow. You can make a light bigger by moving it closer, or by putting a white sheet in front of it.',
+ ask:'Compare hard and soft light from the same angle: first a small hard light 50 degrees to the left and above with sharp-edged shadows, then a large soft light from the same spot with gradual shadow edges.',
+ run:st=>lightCard(st,{dur:7000,lights:[{id:'H',lab:'H',az:-52,el:34,soft:.04,size:4},{id:'S',lab:'S',az:-52,el:34,soft:1,size:11}],amb:.008,wall:wg([.3,.3,.34],[.5,.5,.56],200,80,120),wallAmb:.07,
+  tl:(t,S)=>{const r=rp(t,3300,4100);S.I.H=rp(t,300,700)*(1-r);S.I.S=r;return t<3300?'HARD: a small light, sharp shadow edges':t<4100?'SWITCHING TO A BIG SOFT LIGHT':'SOFT: a big light, fuzzy shadow edges';}})},
+{cat:'source',name:'Practical light',aka:'Motivated light, lamp in the shot',
+ what:'There is a real lamp in the picture, and the glow on the face seems to come from it. It makes the scene feel real and cozy.',
+ seen:'Cozy night scenes, a face lit by a TV in a dark room, and candle scenes',
+ geek:'A light you can see in the shot is called a practical. Light that seems to come from it is called motivated. A hidden light often does the real work and is made to match the lamp.',
+ ask:'Practical motivated lighting: a lit lamp visible at the right edge of the frame, warm light from the lamp side at about 70 degrees lighting the face, a dim cool fill on the other side, dark room.',
+ run:st=>lightCard(st,{dur:7200,lights:[{id:'K',az:72,el:6,soft:.55,col:[1,.7,.38],gain:1.7,size:7},{id:'F',az:-60,el:20,soft:.9,col:[.5,.65,1],size:7}],amb:.004,
+  wall:(x,y)=>{const hx=Math.abs(x-270);if(y>=80&&y<=132&&hx<2.4)return [.02,.015,.01];if(Math.pow((x-270)/16,2)+Math.pow((y-134)/4,2)<1)return [.02,.015,.01];if(y>=52&&y<80&&hx<9+(y-52)/28*8)return [.3,.24,.15];const u=(x-250)/120,v=(y-70)/80,k=Math.exp(-(u*u+v*v));return [.3+.1*k,.3+.1*k,.34+.12*k];},wallAmb:.12,
+  emit:[{fn:(x,y)=>(y>=52&&y<80&&Math.abs(x-270)<9+(y-52)/28*8)?1:0,col:[1,.78,.45],gain:2.4,I:'K'},{fn:(x,y)=>Math.exp(-Math.pow(Math.hypot(x-270,(y-66)*1.1)/50,2)),col:[1,.6,.25],gain:.5,I:'K'}],
+  tl:(t,S)=>{S.I.K=rp(t,1300,2000);S.I.F=.12*rp(t,4300,4900);return t<1300?'LAMP OFF: the room is dark':t<4300?'LAMP ON: the lamp explains the light on the face':'A DIM COOL FILL: the shadow side is not black';}})},
+{cat:'source',name:'Window light',aka:'Natural light, daylight from a window',
+ what:'A window is a huge, soft light. It lights one side of the face gently and fades into shadow on the other. It is the easiest great light to find at home.',
+ seen:'Interviews, portraits, and the paintings of Vermeer',
+ geek:'Put the person next to the window with the light coming from the side. A white card or wall on the other side bounces light into the shadow.',
+ ask:'Window light: a large soft cool daylight source from the left, about 80 degrees to the side, gently falling off across the face, a white card on the right bouncing a little light into the shadow, dim room.',
+ run:st=>lightCard(st,{dur:7200,lights:[{id:'W',az:-82,el:14,soft:.85,col:[.85,.92,1],wall:.05,size:9},{id:'R',lab:'W',az:55,el:0,soft:1,col:[1,.97,.92],size:8}],amb:.008,
+  wall:(x,y)=>{if(x>=4&&x<=72&&y>=18&&y<=120)return [.03,.03,.04];const u=(x-110)/150,v=(y-80)/90,k=Math.exp(-(u*u+v*v));return [.28+.1*k,.29+.1*k,.32+.12*k];},wallAmb:.1,
+  emit:[{fn:(x,y)=>(x>=6&&x<=70&&y>=20&&y<=118&&!(x>=37&&x<=40)&&!(y>=51&&y<=54)&&!(y>=85&&y<=88))?1:0,col:[.8,.9,1],gain:3,I:'W'}],
+  tl:(t,S)=>{S.I.W=rp(t,400,1100)*(.88+.12*Math.sin(t/1100));S.I.R=.2*rp(t,4200,4900);return t<4200?'WINDOW: a huge soft light from the side':'ADD A WHITE CARD: it bounces light into the shadow';}})},
+{cat:'source',name:'Golden hour',aka:'Magic hour, sunset light',
+ what:'Just after sunrise or before sunset, the sun is low. Its light is warm, soft and golden and comes in from the side. Everything looks beautiful.',
+ seen:'Wedding videos, travel videos, and movies like Days of Heaven',
+ geek:'The sun is low, only a few degrees above the horizon, so the light is warm (around 3000 to 4000K). The open blue sky fills the shadows with cool light.',
+ ask:'Golden hour lighting: low warm sun from the left side at about 70 degrees and very low in the sky, golden orange color, soft cool blue sky fill in the shadows, warm orange sunset background.',
+ run:st=>lightCard(st,{dur:7400,lights:[{id:'SUN',lab:'S',keys:[{az:-72,el:12},{az:-72,el:3}],soft:.25,col:[1,.66,.3],gain:1.1,size:7},{id:'SKY',lab:'K',az:8,el:62,soft:1,col:[.5,.65,1],size:9}],amb:.01,
+  wall:(x,y)=>{const t=Math.max(0,Math.min(1,(y-10)/110));const top=[.12,.15,.35],mid=[.95,.5,.24],bot=[.22,.15,.15];const a=t<.7?t/.7:(t-.7)/.3;const c0=t<.7?top:mid,c1=t<.7?mid:bot;return [c0[0]+(c1[0]-c0[0])*a,c0[1]+(c1[1]-c0[1])*a,c0[2]+(c1[2]-c0[2])*a];},wallAmb:.25,
+  emit:[{fn:(x,y)=>Math.exp(-Math.pow(Math.hypot(x-20,y-105)/60,2)),col:[1,.7,.35],gain:1.4,I:'SUN'}],
+  tl:(t,S)=>{S.wall=.25+.75*rp(t,300,2000);S.I.SUN=rp(t,500,1400);S.u.SUN=rp(t,1500,6500);S.I.SKY=.2*rp(t,3800,4500);return t<3800?'GOLDEN HOUR: a low, warm sun from the side':'SKY FILL: cool blue light in the shadows';}})},
+{cat:'source',name:'Blue hour',aka:'Twilight, dusk light',
+ what:'Right after the sun goes down, the whole sky glows soft blue. Add a few warm lights and the blue and the warm glow look great together.',
+ seen:'City night scenes and moody travel videos',
+ geek:'The light is cool (above 7000K) and very soft. Small warm lights from windows and street lamps stand out against the blue.',
+ ask:'Blue hour lighting: soft cool blue light from the sky above and to the left, a small warm street-lamp light from the right side, deep blue background with small warm glowing city lights out of focus.',
+ run:st=>{const bk=[[40,40,10],[90,30,7],[250,45,12],[280,90,8],[220,25,6],[60,100,9],[300,40,6],[20,80,8],[120,18,6],[270,135,10]];const circ=sel=>(x,y)=>{let m=0;bk.forEach((b,i)=>{if(!sel(i))return;const d=Math.hypot(x-b[0],y-b[1])/b[2];if(d<1)m=Math.max(m,1-d*d);});return m;};
+  return lightCard(st,{dur:7200,lights:[{id:'SKY',lab:'S',az:-25,el:55,soft:1,col:[.38,.52,1],size:9},{id:'LAMP',lab:'L',az:78,el:4,soft:.5,col:[1,.7,.4],size:6}],amb:.01,
+  wall:(x,y)=>{const t=y/180;return [.06+.08*t,.11+.1*t,.3+.12*t];},wallAmb:.9,
+  emit:[{fn:circ(i=>i%2===0),col:[1,.78,.45],gain:.9,I:(t,S)=>.8+.2*Math.sin(t/500)},{fn:circ(i=>i%2===1),col:[.9,.92,1],gain:.7,I:(t,S)=>.8+.2*Math.sin(t/430+2)}],
+  tl:(t,S)=>{S.I.SKY=.8*rp(t,400,1100);S.I.LAMP=.5*rp(t,3800,4500);return t<3800?'BLUE HOUR: soft cool light from the sky':'ADD A WARM STREET LAMP: warm against cool';}});}}
+];
+
+/* ---------- build the page ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let picked=new Set();
+try{picked=new Set(JSON.parse(localStorage.getItem('lightLib.picked')||'[]'));}catch(e){}
+const main=document.getElementById('sections');
+let n=0;
+CATS.forEach(cat=>{
+  const sec=$('section','cat');sec.id=cat.id;
+  sec.append($('h2',null,cat.name),$('p',null,cat.blurb));
+  const grid=$('div','grid');sec.appendChild(grid);main.appendChild(sec);
+  D.filter(d=>d.cat===cat.id).forEach(d=>{
+    n++;d.id='L'+String(n).padStart(2,'0');
+    const card=$('article','card');card.dataset.id=d.id;
+    const fr=$('div','frame');
+    const sc=$('div','scene');const st=$('div','stage');st._t=[];
+    fr.append(sc,st,$('div','tc',d.id));
+    d.stage=st;
+    const b=$('div','body');
+    const tt=$('div','title');tt.append($('span','id',d.id),$('h3',null,d.name));
+    const aka=$('p','aka');aka.innerHTML='<b>Also called:</b> ';aka.append(d.aka);
+    const ask=$('div','ask');
+    const at=$('p','ask-t',d.ask);
+    const btns=$('div','btns');
+    const cp=$('button','primary','Copy this');cp.type='button';
+    const ad=$('button',null,'Save to my list');ad.type='button';
+    cp.addEventListener('click',()=>copy(d.ask,cp,'Copy this'));
+    ad.addEventListener('click',()=>{picked.has(d.id)?picked.delete(d.id):picked.add(d.id);sync();});
+    d.addBtn=ad;d.card=card;
+    btns.append(cp,ad);
+    ask.append($('div','ask-l','Copy this and paste it to Claude'),at,btns);
+    b.append(tt,aka,$('p','what',d.what),$('p','seen','Seen in: '+d.seen));
+    if(d.geek){const g=$('details','geek');g.append($('summary',null,'For the curious'),$('p',null,d.geek));b.appendChild(g);}
+    b.appendChild(ask);
+    card.append(fr,b);grid.appendChild(card);
+  });
+});
+picked=new Set([...picked].filter(id=>D.some(d=>d.id===id)));
+
+/* ---------- playback ---------- */
+function stop(d){const st=d.stage;st._t.forEach(clearTimeout);st._t=[];if(st._raf)cancelAnimationFrame(st._raf);st._raf=0;}
+function play(d){stop(d);const st=d.stage;st.className='stage';st.innerHTML='';let dur=3000;try{dur=d.run(st);}catch(e){if(window.console)console.error(e);return;}if(!RM)later(st,dur,()=>play(d));}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const d=D.find(x=>x.card===e.target);if(!d)return;if(e.isIntersecting){if(!d.on){d.on=true;play(d);}}else{d.on=false;stop(d);}}),{threshold:.2});
+D.forEach(d=>io.observe(d.card));
+
+/* ---------- copy + tray ---------- */
+function copy(text,btn,label){
+  const done=()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent=label,1400);};
+  try{navigator.clipboard.writeText(text).then(done,()=>fallback(btn));}catch(e){fallback(btn);}
+}
+function fallback(btn){const p=btn.closest('.ask,.tray-in');const el=p&&(p.querySelector('.ask-t')||p.querySelector('textarea'));if(el){if(el.select){el.closest('.tray-out').hidden=false;document.getElementById('trayShow').textContent='Hide my list';el.select();}else{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);}}btn.textContent='Selected: press Ctrl+C';setTimeout(()=>btn.textContent=btn.id==='trayCopy'?'Copy my list':'Copy this',2200);}
+const tray=document.getElementById('tray'),sum=document.getElementById('traySum'),txt=document.getElementById('trayText'),out=document.getElementById('trayOut');
+function combined(){const sel=D.filter(d=>picked.has(d.id));return 'Lighting I want (mix these):\n'+sel.map(d=>'- '+d.name+' ('+d.id+'): '+d.ask).join('\n');}
+function sync(){
+  D.forEach(d=>{const on=picked.has(d.id);d.addBtn.classList.toggle('on',on);d.addBtn.textContent=on?'Saved ✓':'Save to my list';d.card.classList.toggle('added',on);});
+  const k=picked.size;tray.hidden=k===0;
+  const names=D.filter(d=>picked.has(d.id)).map(d=>d.name).join(', ');
+  sum.innerHTML='';sum.append(k+' in your list ');const sp=$('span',null,names);sum.appendChild(sp);
+  txt.value=combined();
+  try{localStorage.setItem('lightLib.picked',JSON.stringify([...picked]));}catch(e){}
+}
+document.getElementById('trayShow').addEventListener('click',e=>{out.hidden=!out.hidden;e.target.textContent=out.hidden?'Show my list':'Hide my list';});
+document.getElementById('trayCopy').addEventListener('click',e=>copy(combined(),e.target,'Copy my list'));
+document.getElementById('trayClear').addEventListener('click',()=>{picked.clear();sync();});
+sync();
+})();
+</script>
+
+</body>
+</html>

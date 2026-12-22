@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0}</style>
+<title>Shot Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Inter:wght@300;400;500;700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: an editing-bay lookbook. Each style is a live 16:9 frame (always dark, like footage) with its name, aliases and a copyable "ask" line. */
+:root{
+  --bg:#eceef2; --surface:#ffffff; --fg:#14171c; --muted:#59606c; --line:#d5d9e0;
+  --accent:#c8282d; --on-accent:#ffffff; --ask:#f3f4f7;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1013; --surface:#171a1f; --fg:#e7e9ed; --muted:#9aa1ad; --line:#272b32;
+  --accent:#ff5a5f; --on-accent:#1c0a0b; --ask:#1d2127; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1013; --surface:#171a1f; --fg:#e7e9ed; --muted:#9aa1ad; --line:#272b32;
+  --accent:#ff5a5f; --on-accent:#1c0a0b; --ask:#1d2127; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{padding-block:40px 8px;display:grid;gap:18px}
+.eyebrow{font:700 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);animation:rec 1.6s steps(1) infinite}
+@keyframes rec{50%{opacity:.25}}
+h1{font:850 clamp(40px,7vw,78px)/.95 var(--f-display);font-variation-settings:"wdth" 112;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{max-width:62ch;color:var(--muted);font-size:17px;margin:0}
+.recipe{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:12px;max-width:900px}
+.recipe h2{font:800 14px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;margin:0}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.parts li{font:500 13px/1 var(--f-body);padding:8px 10px;border-radius:6px;background:var(--ask);border:1px solid var(--line)}
+.parts b{font-family:var(--f-mono);font-size:11px;color:var(--accent);margin-right:6px}
+.recipe p{margin:0;color:var(--muted);font-size:14px}
+.recipe q{color:var(--fg);font-style:italic}
+nav.cats{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin-top:22px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.cats a{font:600 13px/1 var(--f-body);color:var(--fg);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+nav.cats a:hover,nav.cats a:focus-visible{border-color:var(--accent);outline:none}
+nav.cats a span{font-family:var(--f-mono);color:var(--muted);margin-left:4px;font-size:11px}
+section.cat{padding-block:36px 8px;scroll-margin-top:70px}
+section.cat>h2{font:800 clamp(24px,3.2vw,34px)/1.05 var(--f-display);font-variation-settings:"wdth" 108;margin:0 0 4px}
+section.cat>p{margin:0 0 20px;color:var(--muted);max-width:65ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.card.added{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.title{display:flex;align-items:baseline;gap:10px}
+.id{font:700 11px/1 var(--f-mono);color:var(--accent);letter-spacing:.06em}
+.card h3{font:800 19px/1.15 var(--f-display);font-variation-settings:"wdth" 104;margin:0}
+.aka{font-size:13px;color:var(--muted);margin:0}
+.aka b{font-weight:600;color:var(--fg)}
+.what{margin:0;font-size:14.5px}
+.seen{font-size:12.5px;color:var(--muted);margin:0}
+.ask{margin-top:auto;background:var(--ask);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px}
+.ask-l{font:700 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ask-t{font-size:13.5px;line-height:1.5;margin:0;user-select:all}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 12.5px/1 var(--f-body);padding:8px 11px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary,button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.primary{font-size:14px;padding:10px 16px}
+
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 28px;margin:0}
+.gloss div{padding:12px 0;border-top:1px solid var(--line)}
+.gloss dt{font:700 14.5px/1.3 var(--f-body)}
+.gloss dt small{font:500 11px var(--f-mono);color:var(--accent);margin-left:6px;letter-spacing:.04em}
+.gloss dd{margin:4px 0 0;color:var(--muted);font-size:14px}
+
+.foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.foot a{color:var(--accent);font-weight:600;text-decoration:none}
+.foot a:hover,.foot a:focus-visible{text-decoration:underline}
+
+/* tray */
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.12);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.tray-in{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tray-sum{font:600 14px var(--f-body);flex:1;min-width:180px}
+.tray-sum span{color:var(--muted);font-weight:400}
+.tray textarea{width:100%;min-height:110px;font:13px/1.5 var(--f-body);background:var(--ask);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;box-sizing:border-box}
+.tray-out{flex-basis:100%}
+.frame{position:relative;aspect-ratio:16/9;max-width:100%;overflow:hidden;background:#000;container-type:inline-size;isolation:isolate}
+.frame::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E")}
+.tc{position:absolute;top:3.5%;right:3%;z-index:4;font:500 1.9cqw/1 var(--f-mono);color:rgba(255,255,255,.55);letter-spacing:.05em}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent,#fff)}
+button.pri:hover{filter:brightness(1.08)}
+details.geek{font-size:12.5px;color:var(--muted);margin:0}
+details.geek summary{cursor:pointer;font:600 12px/1.4 var(--f-body);color:var(--muted);padding:2px 0}
+details.geek summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+details.geek p{margin:4px 0 0;padding:8px 10px;background:var(--ask);border:1px solid var(--line);border-radius:6px;font-size:12.5px}
+.scene{position:absolute;inset:0;z-index:0;background:#0b0d11}
+.stage{position:absolute;inset:0}
+.chip{position:absolute;left:3%;bottom:4.5%;z-index:5;font:700 1.9cqw/1.3 var(--f-mono);letter-spacing:.03em;color:#fff;background:rgba(0,0,0,.66);padding:.8cqw 1.4cqw;border-radius:.6cqw;border-left:.5cqw solid #ff5a5f;max-width:68%}
+.chip.b{border-left-color:#4fd1c5}
+.cam{position:absolute;inset:0;z-index:1}
+.ly{position:absolute;left:-50%;top:-50%;width:200%;height:200%;pointer-events:none}
+.ly svg{display:block;width:100%;height:100%;overflow:visible}
+.ov,.ov0{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
+.ov0{z-index:1}
+.mini{position:absolute;left:3%;top:4.5%;width:8.5%;aspect-ratio:2/3;z-index:5;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.25);border-radius:.6cqw;overflow:hidden}
+.mini svg{display:block;width:100%;height:100%}
+.vig{position:absolute;inset:0;z-index:4;pointer-events:none;background:radial-gradient(ellipse at center,transparent 38%,rgba(0,0,0,.82) 100%)}
+
+@media (prefers-reduced-motion: reduce){.eyebrow::before{animation:none}.frame *,.frame *::before,.frame *::after{animation-iteration-count:1!important}}
+/* library link bar: the same row of links sits at the top of every page in the Film Library */
+.lib{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding-top:16px;font:600 13px/1 var(--f-body)}
+.lib a,.lib span{padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);text-decoration:none}
+.lib a:hover,.lib a:focus-visible{color:var(--fg);border-color:var(--accent);outline:none}
+.lib a.home{color:var(--accent);font-weight:700}
+.lib span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <nav class="lib" aria-label="Film Library pages">
+    <a class="home" href="index.html">← Film Library</a>
+    <span aria-current="page">1 Shots</span>
+    <a href="lighting.html">2 Light</a>
+    <a href="effects.html">3 Effects</a>
+    <a href="captions.html">4 Words</a>
+  </nav>
+  <header class="top">
+    <div class="eyebrow">Playing live · 30 shots</div>
+    <h1>Shot Library</h1>
+    <p class="lede">Ever watch a movie and think, "I want a shot like that," but you don't know what it's called? Every little video below is a tiny camera filming a made-up scene, so you can see the difference. Find the one you like, copy the words under it, and paste them to Claude.</p>
+    <div class="recipe">
+      <h2>How to use this page</h2>
+      <ul class="parts">
+        <li><b>1</b>Watch the little videos</li>
+        <li><b>2</b>Find one you like</li>
+        <li><b>3</b>Press Copy and paste it to Claude</li>
+      </ul>
+      <p>Want more than one? Press <b>Save to my list</b> on a few, then copy your whole list from the bar at the bottom.</p>
+    </div>
+  </header>
+
+  <nav class="cats" aria-label="Categories">
+    <a href="#sizes">Shot sizes<span>9</span></a>
+    <a href="#angles">Angles and framing<span>9</span></a>
+    <a href="#moves">Camera moves<span>12</span></a>
+    <a href="#words">Words to know<span>12</span></a>
+  </nav>
+
+  <main id="sections"></main>
+
+  <section class="cat" id="words">
+    <h2>Words to know</h2>
+    <p>Handy words that people who make videos use. You can use them when you talk to Claude.</p>
+    <dl class="gloss">
+      <div><dt>Coverage</dt><dd>Filming the same moment from a few different spots and sizes. Later you can pick the best ones when you put the video together.</dd></div>
+      <div><dt>Establishing shot</dt><dd>A wide shot, often the first one, that shows where the story happens. It might be a town, a house or a mountain.</dd></div>
+      <div><dt>180-degree rule</dt><dd>When two people talk, imagine a line between them. Keep the camera on one side of the line. If it jumps across, the people seem to swap places.</dd></div>
+      <div><dt>Eyeline</dt><dd>The way a person's eyes are pointing. If one person looks right and the other looks left, it feels like they are talking to each other.</dd></div>
+      <div><dt>Headroom</dt><dd>The little gap between the top of someone's head and the top of the picture. Too small feels squished. Too big makes them look like they are sinking.</dd></div>
+      <div><dt>Lead room <small>look room</small></dt><dd>Empty space in front of a face, in the direction the person is looking or walking. It stops them from looking jammed against the edge.</dd></div>
+      <div><dt>Focal length</dt><dd>How zoomed in the lens is. A wide lens shows lots of the scene. A telephoto lens (like binoculars) shows a small part up close and makes the background look closer to the person.</dd></div>
+      <div><dt>Aperture <small>f-stop</small></dt><dd>How wide the lens opens to let in light. A wide opening (a small f number like f/1.8) lets in lots of light and makes the background blurry. A small opening (a big number like f/11) keeps everything sharp.</dd></div>
+      <div><dt>Depth of field</dt><dd>How much of the picture, from near to far, is sharp. Shallow means only the person is sharp and the background goes soft and blurry. Deep means everything is sharp.</dd></div>
+      <div><dt>Frame rate and shutter</dt><dd>Frame rate is how many pictures the camera takes each second. 24 looks like a movie and 60 looks smooth. Set the shutter to 1 over double the frame rate, so 1/48 of a second for 24. That gives movement a natural soft blur.</dd></div>
+      <div><dt>B-roll</dt><dd>Extra footage that shows things while someone talks, like hands working, a street, or a close-up of an object. It keeps the video fun to watch.</dd></div>
+      <div><dt>Shot list</dt><dd>A checklist of every shot you plan to film. For each one you write the size, the angle, the move and what happens.</dd></div>
+    </dl>
+  </section>
+  <footer class="foot">Made by <a target="_blank" rel="noopener" href="https://x.com/AdamDesgns">@AdamDesgns</a>. Free to use and share.</footer>
+</div>
+
+<div class="tray" id="tray" hidden>
+  <div class="tray-in">
+    <div class="tray-sum" id="traySum"></div>
+    <div class="btns">
+      <button type="button" id="trayShow">Show my list</button>
+      <button type="button" id="trayCopy" class="pri">Copy my list</button>
+      <button type="button" id="trayClear">Clear</button>
+    </div>
+    <div class="tray-out" id="trayOut" hidden><textarea id="trayText" readonly aria-label="Your combined list"></textarea></div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const later=(st,ms,fn)=>{st._t.push(setTimeout(fn,ms));};
+function put(st,cls,mode){if(mode)st.classList.add(mode);const c=$('div','cap '+cls);st.appendChild(c);return c;}
+function raf(st,fn){const loop=t=>{if(fn(t)!==false)st._raf=requestAnimationFrame(loop);};st._raf=requestAnimationFrame(loop);}
+const clamp=(v,a,b)=>Math.max(a==null?0:a,Math.min(b==null?1:b,v));
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+const seg=(t,a,b)=>ease(clamp((t-a)/(b-a)));
+
+const CATS=[
+ {id:'sizes',name:'Shot sizes',blurb:'How much of the person fits in the picture. The little person in the corner shows where each shot cuts the body.'},
+ {id:'angles',name:'Angles and framing',blurb:'Where the camera sits and how the picture is arranged. It is the same person every time, but each one feels different.'},
+ {id:'moves',name:'Camera moves',blurb:'How the camera travels during a shot. Watch the background. How it moves compared to the person is what tells these apart.'}
+];
+
+/* ---------- the little world: five layers, one camera ---------- */
+const BASE={f:1,fx:800,fy:450,sx:800,sy:450,dolly:0,tx:0,ty:0,hz:0,roll:0,tilt:0};
+const HZ=190;
+const LAY=[['sky',90],['far',16],['back',7],['mid',4],['fore',2.4]];
+let UID=0;
+const Lk=(fx,fy,f,sx,sy)=>({fx:fx,fy:fy,f:f,sx:sx==null?800:sx,sy:sy==null?450:sy});
+
+function tree(x,s){return '<g transform="translate('+x+' 545) scale('+s+')"><path d="M-17 0 L-11 -230 L11 -230 L17 0Z" fill="#4a3526"/><circle cx="0" cy="-320" r="125" fill="#2c5636"/><circle cx="-85" cy="-262" r="95" fill="#2f5c3a"/><circle cx="88" cy="-266" r="98" fill="#2f5c3a"/><circle cx="-26" cy="-352" r="84" fill="#3a6c43"/><circle cx="48" cy="-318" r="70" fill="#437a4a"/></g>';}
+function leaf(x,y,w,h,r,c1){return '<g transform="translate('+x+' '+y+') rotate('+r+')"><ellipse rx="'+w+'" ry="'+h+'" fill="'+c1+'"/><path d="M'+(-w)+' 0 L'+w+' 0" stroke="#8fc08a" stroke-width="3" opacity=".35"/></g>';}
+function ridge(base,amp,off,fill){let d='M-4000 240';for(let x=-4000;x<=5600;x+=80){d+=' L'+x+' '+(base-amp*(Math.sin(x*.0021+off)+.5*Math.sin(x*.0057+off*2)));}return '<path d="'+d+' L5600 240Z" fill="'+fill+'"/>';}
+
+function figSVG(p,i){
+  const j=p.jacket||'#3f6e8c',h=p.hair||'#2a1e17',sk=p.skin||'#e0b08c',pa=p.pants||'#242a36';
+  const arm='<path d="M-150 -498 Q-152 -524 -126 -524 Q-100 -520 -100 -498 L-108 -262 L-146 -262Z" fill="'+j+'"/><path d="M-150 -498 Q-152 -524 -126 -524 L-126 -262 L-146 -262Z" fill="rgba(0,0,0,.18)"/><circle cx="-127" cy="-246" r="18" fill="'+sk+'"/>';
+  const eye=function(s,k){return '<g transform="translate('+(22*s)+' -612)"><ellipse rx="12" ry="7.5" fill="#fff"/><g data-k="'+k+'"><circle r="5.4" fill="#3b2a1c"/><circle r="2.5" fill="#0a0a0a"/><circle cx="-1.8" cy="-1.8" r="1.3" fill="#fff"/></g><path d="M-12.5 0 Q0 -11 12.5 0" fill="none" stroke="'+h+'" stroke-width="2.4" stroke-linecap="round"/><ellipse data-k="lid'+(s<0?'L':'R')+'" rx="13" ry="8.5" fill="'+sk+'" transform="scale(1 0)"/></g>';};
+  return '<g data-fig="'+i+'">'
+  +'<ellipse cx="0" cy="2" rx="150" ry="20" fill="rgba(0,0,0,.32)"/>'
+  +'<g data-k="body">'
+  +'<g data-k="lL"><path d="M-60 -304 L-6 -304 L-12 -14 L-58 -14Z" fill="'+pa+'"/><path d="M-64 -14 L-9 -14 L-6 0 L-78 0Z" fill="#14161b"/></g>'
+  +'<g data-k="lR"><path d="M6 -304 L60 -304 L58 -14 L12 -14Z" fill="'+pa+'"/><path d="M9 -14 L64 -14 L78 0 L6 0Z" fill="#14161b"/></g>'
+  +'<rect x="-20" y="-566" width="40" height="44" fill="'+sk+'"/>'
+  +'<path d="M-122 -486 Q-124 -526 -78 -534 L78 -534 Q124 -526 122 -486 L112 -296 L-112 -296Z" fill="'+j+'"/>'
+  +'<path d="M-30 -534 L0 -496 L30 -534Z" fill="#e8e4dc"/>'
+  +'<g data-k="aL">'+arm+'</g><g data-k="aR"><g transform="scale(-1 1)">'+arm+'</g></g>'
+  +'</g>'
+  +'<g data-k="head">'
+  +'<ellipse cx="-52" cy="-600" rx="8" ry="15" fill="'+sk+'"/><ellipse cx="52" cy="-600" rx="8" ry="15" fill="'+sk+'"/>'
+  +'<path d="M-50 -632 C-52 -690 52 -690 50 -632 L48 -588 C44 -556 22 -538 0 -538 C-22 -538 -44 -556 -48 -588Z" fill="'+sk+'"/>'
+  +'<path d="M-56 -622 C-62 -704 62 -704 56 -622 C50 -648 34 -660 0 -662 C-34 -660 -50 -648 -56 -622Z" fill="'+h+'"/>'
+  +'<g data-k="face">'+eye(-1,'irL')+eye(1,'irR')
+  +'<path d="M-38 -632 Q-22 -641 -8 -634" stroke="'+h+'" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M8 -634 Q22 -641 38 -632" stroke="'+h+'" stroke-width="5" fill="none" stroke-linecap="round"/>'
+  +'<ellipse cx="9" cy="-590" rx="7" ry="14" fill="rgba(90,50,30,.13)"/>'
+  +'<path d="M0 -618 L-2 -592 Q-12 -586 -6 -582 Q0 -579 6 -582 Q12 -586 2 -592" fill="none" stroke="rgba(90,50,30,.5)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+  +'<path d="M-15 -562 Q0 -554 15 -562" stroke="#8b4a40" stroke-width="3.6" fill="none" stroke-linecap="round"/>'
+  +'</g></g></g>';
+}
+function ctl(g,p){
+  const q=k=>g.querySelector('[data-k="'+k+'"]');
+  const F={g:g,x:p.x,y:p.y||800,yaw:p.yaw||0,bob:0,gaze:null,face:q('face'),head:q('head'),body:q('body'),lL:q('lL'),lR:q('lR'),aL:q('aL'),aR:q('aR'),lids:[q('lidL'),q('lidR')],irs:[q('irL'),q('irR')],nb:900+(p.x%7)*130};
+  F.set=function(){g.setAttribute('transform','translate('+F.x+' '+F.y+')');F.face.setAttribute('transform','translate('+(F.yaw*30)+' 0) scale('+(1-.14*Math.abs(F.yaw))+' 1)');F.body.setAttribute('transform','translate(0 '+F.bob+') scale('+Math.cos(F.yaw*.5)+' 1)');};
+  F.walk=function(ph){const s=Math.sin(ph);F.lL.setAttribute('transform','translate(0 '+(-Math.max(0,s)*14)+')');F.lR.setAttribute('transform','translate(0 '+(-Math.max(0,-s)*14)+')');F.aL.setAttribute('transform','rotate('+(s*14)+' -122 -500)');F.aR.setAttribute('transform','rotate('+(-s*14)+' 122 -500)');F.bob=-Math.abs(Math.cos(ph))*7;F.set();};
+  F.idle=function(t){F.head.setAttribute('transform','translate(0 '+(Math.sin(t/820+F.x)*1.6+F.bob)+')');let bl=0;if(t>F.nb){bl=1;if(t>F.nb+130){F.nb=t+1700+((t*7)%1900);bl=0;}}F.lids.forEach(l=>l.setAttribute('transform','scale(1 '+bl+')'));const gx=F.gaze!=null?F.gaze:Math.sin(t/1700+F.x)*1.8;F.irs.forEach(e=>e.setAttribute('transform','translate('+gx+' 0)'));};
+  F.set();
+  return F;
+}
+
+const PARTS={
+ sky:function(id){return {defs:'<linearGradient id="'+id+'sk" gradientUnits="userSpaceOnUse" x1="0" y1="-520" x2="0" y2="195"><stop offset="0" stop-color="#2b4f86"/><stop offset=".6" stop-color="#7c9ccb"/><stop offset="1" stop-color="#f6cd98"/></linearGradient><radialGradient id="'+id+'sn"><stop offset="0" stop-color="#fff6d6" stop-opacity=".95"/><stop offset=".35" stop-color="#ffe9a8" stop-opacity=".35"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></radialGradient>',
+  body:'<rect x="-4000" y="-3000" width="9600" height="4000" fill="url(#'+id+'sk)"/><circle cx="1300" cy="110" r="260" fill="url(#'+id+'sn)"/><g data-k="clouds" fill="#fff" opacity=".6"><ellipse cx="300" cy="10" rx="170" ry="26"/><ellipse cx="400" cy="-8" rx="110" ry="22"/><ellipse cx="1000" cy="-70" rx="200" ry="28"/><ellipse cx="1120" cy="-90" rx="120" ry="22"/><ellipse cx="1900" cy="40" rx="170" ry="26"/><ellipse cx="-500" cy="-30" rx="190" ry="26"/><ellipse cx="2600" cy="-40" rx="180" ry="26"/></g>'};},
+ far:function(id){return {defs:'<linearGradient id="'+id+'fg" gradientUnits="userSpaceOnUse" x1="0" y1="190" x2="0" y2="560"><stop offset="0" stop-color="#86a074"/><stop offset="1" stop-color="#587a55"/></linearGradient>',
+  body:ridge(165,40,0,'#8aa0c0')+ridge(185,28,2.1,'#6f8a9a')+ridge(200,14,4,'#5f7d6a')+'<rect x="-4000" y="192" width="9600" height="3000" fill="url(#'+id+'fg)"/>'};},
+ back:function(id){return {defs:'<linearGradient id="'+id+'bg" gradientUnits="userSpaceOnUse" x1="0" y1="520" x2="0" y2="700"><stop offset="0" stop-color="#4c7a4a" stop-opacity="0"/><stop offset="1" stop-color="#3f6b42"/></linearGradient>',
+  body:[-500,250,980,1500,2150,2700].map((x,i)=>tree(x,i%2?.8:1)).join('')+'<rect x="-4000" y="520" width="9600" height="2500" fill="url(#'+id+'bg)"/>'};},
+ mid:function(id,o){
+  let s='<rect x="-4000" y="690" width="9600" height="1500" fill="url(#'+id+'mg)"/>';
+  if(o.posts){for(let x=-500;x<=3600;x+=300){s+='<g transform="translate('+x+' 800)"><ellipse cy="2" rx="22" ry="5" fill="rgba(0,0,0,.3)"/><rect x="-8" y="-230" width="16" height="230" fill="#6b4a33"/><rect x="-8" y="-230" width="5" height="230" fill="#82603f"/></g>';}s+='<rect x="-600" y="640" width="4800" height="12" fill="#7a5638"/>';}
+  if(o.table!==false){
+   s+='<ellipse cx="1370" cy="802" rx="230" ry="16" fill="rgba(0,0,0,.3)"/><circle cx="1330" cy="530" r="170" fill="url(#'+id+'lg)"/>'
+   +'<rect x="1200" y="662" width="16" height="138" fill="#5a3d26"/><rect x="1524" y="662" width="16" height="138" fill="#5a3d26"/><rect x="1180" y="640" width="380" height="24" rx="3" fill="#7b5232"/><rect x="1180" y="640" width="380" height="6" fill="#9a6a41"/>'
+   +'<rect x="1326" y="545" width="8" height="95" fill="#3a2d22"/><ellipse cx="1330" cy="640" rx="34" ry="7" fill="#3a2d22"/><path d="M1290 548 L1370 548 L1352 488 L1308 488Z" fill="#ecc57e"/><path d="M1308 488 L1352 488 L1344 505 L1316 505Z" fill="#fff0c4"/>'
+   +'<path d="M1456 640 L1462 600 L1494 600 L1500 640Z" fill="#d9d4c8"/><path d="M1494 612 Q1512 614 1508 628 Q1504 636 1497 634" fill="none" stroke="#d9d4c8" stroke-width="5"/><ellipse cx="1478" cy="601" rx="16" ry="4" fill="#4b2f1c"/>'
+   +'<circle cx="1235" cy="612" r="26" fill="#f3ecdc" stroke="#3b2d22" stroke-width="3"/>';
+   for(let k=0;k<12;k++){const a=k*Math.PI/6;s+='<line x1="'+(1235+Math.sin(a)*20)+'" y1="'+(612-Math.cos(a)*20)+'" x2="'+(1235+Math.sin(a)*23)+'" y2="'+(612-Math.cos(a)*23)+'" stroke="#3b2d22" stroke-width="2"/>';}
+   s+='<line data-k="hh" x1="1235" y1="612" x2="1235" y2="600" stroke="#222" stroke-width="3.4" stroke-linecap="round"/><line data-k="hm" x1="1235" y1="612" x2="1235" y2="591" stroke="#222" stroke-width="2.2" stroke-linecap="round"/><circle cx="1235" cy="612" r="2.6" fill="#c8282d"/>';
+  }
+  return {defs:'<linearGradient id="'+id+'mg" gradientUnits="userSpaceOnUse" x1="0" y1="690" x2="0" y2="830"><stop offset="0" stop-color="#2d4a33" stop-opacity="0"/><stop offset="1" stop-color="#2a4430"/></linearGradient><radialGradient id="'+id+'lg"><stop offset="0" stop-color="#ffc878" stop-opacity=".5"/><stop offset="1" stop-color="#ffc878" stop-opacity="0"/></radialGradient>',body:s+o.people.map(figSVG).join('')};
+ },
+ fore:function(id,o){
+  let s=leaf(40,880,150,48,-24,'#1d3f26')+leaf(200,915,170,42,-8,'#245230')+leaf(-30,790,130,40,-58,'#1d3f26')+leaf(130,830,120,34,-40,'#2a5a35')
+   +leaf(1560,880,150,48,24,'#1d3f26')+leaf(1400,915,170,42,8,'#245230')+leaf(1630,790,130,40,58,'#1d3f26')+leaf(1470,830,120,34,40,'#2a5a35');
+  if(o.flower){s+='<g transform="translate(600 610)"><path d="M0 0 Q-14 160 6 330" stroke="#2f7a3c" stroke-width="12" fill="none"/>';for(let k=0;k<8;k++){s+='<ellipse cx="0" cy="-36" rx="15" ry="30" fill="#e8567c" transform="rotate('+(k*45)+')"/>';}s+='<circle r="22" fill="#f4c430"/></g>';}
+  return {defs:'',body:s};
+ }
+};
+
+function makeSet(st,o){
+  o=Object.assign({},o);o.people=o.people||[{x:800}];
+  const id='s'+(++UID);
+  const cam=$('div','cam');const L={};
+  LAY.forEach(function(a){const k=a[0];const ly=$('div','ly');const c=PARTS[k](id,o);
+    ly.innerHTML='<svg viewBox="-800 -450 3200 1800" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>'+c.defs+'</defs><g>'+c.body+'</g></svg>';
+    cam.appendChild(ly);L[k]={ly:ly,g:ly.querySelector('svg>g'),D:a[1]};});
+  const S={L:L,W:st.clientWidth||350,cam:cam};
+  S.figs=o.people.map((p,i)=>ctl(L.mid.g.querySelector('[data-fig="'+i+'"]'),p));
+  S.clouds=L.sky.g.querySelector('[data-k="clouds"]');
+  S.hm=L.mid.g.querySelector('[data-k="hm"]');S.hh=L.mid.g.querySelector('[data-k="hh"]');
+  S.chipEl=$('div','chip');
+  st.append(cam,S.chipEl);
+  if(o.blur){const w=$('div');w.innerHTML='<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="hb'+id+'" x="-5%" y="0" width="110%" height="100%"><feGaussianBlur stdDeviation="0 0"/></filter></svg>';st.appendChild(w);S.blurNode=w.querySelector('feGaussianBlur');cam.style.filter='url(#hb'+id+')';}
+  S.ov=function(html){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('class','ov');s.setAttribute('viewBox','0 0 1600 900');s.setAttribute('preserveAspectRatio','none');s.innerHTML=html;st.appendChild(s);return s;};
+  S.mini=function(){const m=.19,d=$('div','mini');
+    d.innerHTML='<svg viewBox="0 0 100 150" aria-hidden="true"><g fill="#a9b0bd" opacity=".9"><ellipse cx="50" cy="23" rx="9.5" ry="13"/><path d="M27 40 Q27 32 38 31 L62 31 Q73 32 73 40 L70 83 L30 83Z"/><rect x="34" y="82" width="14" height="57"/><rect x="52" y="82" width="14" height="57"/><rect x="19" y="38" width="8" height="42" rx="3"/><rect x="73" y="38" width="8" height="42" rx="3"/></g><rect class="mr" fill="rgba(255,90,95,.2)" stroke="#ff5a5f" stroke-width="2"/></svg>';
+    st.appendChild(d);S.mr=d.querySelector('.mr');S.mm=m;};
+  S.render=function(c){
+    cam.style.transform=c.roll?'rotate('+c.roll+'deg)':'';
+    LAY.forEach(function(a){const n=a[0],D=a[1],k=4/D;
+      const s=c.f*D/(D-c.dolly);
+      const bx=-c.fx-c.tx*k, by=-(c.fy-c.hz)-(c.ty+c.hz)*k;
+      L[n].g.setAttribute('transform','translate('+c.sx+' '+c.sy+') scale('+s+') translate('+bx+' '+by+')');});
+    L.mid.ly.style.transform=c.tilt?'perspective('+(S.W*1.6)+'px) rotateX('+c.tilt+'deg)':'';
+    L.fore.ly.style.display=(c.f<.7||o.noFore)?'none':'';
+    if(S.mr){const m=S.mm,x0=c.fx-c.sx/c.f,y0=c.fy-c.sy/c.f,x1=x0+1600/c.f,y1=y0+900/c.f;
+      const a=clamp((x0-800)*m+50,0,100),b=clamp((y0-120)*m+10,0,150),e=clamp((x1-800)*m+50,0,100),f=clamp((y1-120)*m+10,0,150);
+      S.mr.setAttribute('x',a);S.mr.setAttribute('y',b);S.mr.setAttribute('width',Math.max(0,e-a));S.mr.setAttribute('height',Math.max(0,f-b));}
+  };
+  S.idle=function(t){S.figs.forEach(f=>f.idle(t));if(S.clouds)S.clouds.setAttribute('transform','translate('+(t*.02)+' 0)');};
+  return S;
+}
+
+function shot(st,o){
+  const S=makeSet(st,o.set||{});
+  if(o.mini)S.mini();
+  if(o.after)o.after(S);
+  let t0=null,last='';
+  const tick=function(ms){
+    if(t0===null)t0=ms;const t=ms-t0;
+    const c=Object.assign({},BASE,o.cam(t));
+    S.render(c);S.idle(t);
+    if(o.tick)o.tick(t,S,c);
+    if(o.chip){const x=o.chip(t);if(x!==last){last=x;S.chipEl.textContent=x;S.chipEl.classList.toggle('b',/^DOLLY/.test(x));}}
+    return t<o.dur;
+  };
+  tick(performance.now());
+  raf(st,tick);
+  return o.dur+350;
+}
+
+const sz=(fx,fy,f,label,more)=>function(st){return shot(st,Object.assign({dur:5600,mini:1,cam:t=>Lk(fx,fy,f*(1+.03*Math.sin(t/1900))),chip:()=>label},more||{}));};
+const dr=(t,dur)=>clamp(t/dur);
+
+function topDown(st){
+  let floor='<rect width="1600" height="900" fill="#6d4b2f"/>';
+  for(let y=0;y<=900;y+=90){floor+='<path d="M0 '+y+' H1600" stroke="rgba(0,0,0,.28)" stroke-width="3"/>';for(let x=((y/90)%2)*200;x<1600;x+=400){floor+='<path d="M'+x+' '+y+' v90" stroke="rgba(0,0,0,.22)" stroke-width="3"/>';}}
+  const tbl='<circle cx="812" cy="466" r="190" fill="rgba(0,0,0,.35)"/><circle cx="800" cy="450" r="190" fill="#8c5e37"/><circle cx="800" cy="450" r="190" fill="none" stroke="#5a3a20" stroke-width="10"/><circle cx="740" cy="410" r="30" fill="#e9e3d6"/><circle cx="740" cy="410" r="20" fill="#4b2f1c"/><circle cx="870" cy="500" r="30" fill="#e9e3d6"/><circle cx="870" cy="500" r="20" fill="#4b2f1c"/><circle cx="820" cy="440" r="42" fill="#d9c9a8"/>';
+  const shape='<ellipse cx="0" cy="0" rx="24" ry="66"/><circle cx="4" cy="0" r="36"/>';
+  const person='<g transform="translate(20 24)" fill="rgba(0,0,0,.35)">'+shape+'</g><ellipse rx="24" ry="66" fill="#3f6e8c"/><g data-k="a1"><ellipse cy="-76" rx="15" ry="30" fill="#345b75"/><circle cx="6" cy="-100" r="11" fill="#e0b08c"/></g><g data-k="a2"><ellipse cy="76" rx="15" ry="30" fill="#345b75"/><circle cx="6" cy="100" r="11" fill="#e0b08c"/></g><ellipse cx="0" cy="-35" rx="5" ry="9" fill="#d29d79"/><ellipse cx="0" cy="35" rx="5" ry="9" fill="#d29d79"/><circle cx="4" cy="0" r="36" fill="#2a1e17"/><ellipse cx="28" cy="0" rx="11" ry="17" fill="#e0b08c"/><path d="M36 -6 L52 0 L36 6Z" fill="#c99872"/>';
+  st.innerHTML='<svg class="ov0" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g data-k="w">'+floor+tbl+'<g data-k="p">'+person+'</g></g></svg><div class="chip">BIRD&#39;S-EYE: camera straight above, like a map</div>';
+  const w=st.querySelector('[data-k="w"]'),p=st.querySelector('[data-k="p"]'),a1=st.querySelector('[data-k="a1"]'),a2=st.querySelector('[data-k="a2"]');
+  let t0=null;
+  raf(st,function(ms){if(t0===null)t0=ms;const t=ms-t0,a=t*.00085;
+    p.setAttribute('transform','translate('+(800+340*Math.cos(a))+' '+(450+340*Math.sin(a))+') rotate('+(a*180/Math.PI+90)+')');
+    const sw=Math.sin(t*.011)*18;a1.setAttribute('transform','translate('+sw+' 0)');a2.setAttribute('transform','translate('+(-sw)+' 0)');
+    const s=1+.05*Math.sin(t/2600);w.setAttribute('transform','translate(800 450) scale('+s+') translate(-800 -450)');
+    return t<7400;});
+  return 7700;
+}
+
+const OTS_FG='<defs><linearGradient id="otsg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a2230"/><stop offset="1" stop-color="#05070b"/></linearGradient></defs><g class="fg"><path d="M-250 900 L-250 760 Q-200 600 80 570 L330 540 Q520 600 600 740 L700 900Z" fill="url(#otsg)"/><rect x="150" y="420" width="190" height="190" fill="#0a0d13"/><ellipse cx="250" cy="330" rx="185" ry="235" fill="url(#otsg)"/><ellipse cx="418" cy="340" rx="14" ry="32" fill="#0c1018"/><path d="M405 200 Q448 330 410 470" stroke="rgba(255,205,150,.4)" stroke-width="6" fill="none" stroke-linecap="round"/></g>';
+
+const D=[
+/* ---------- SIZES ---------- */
+{cat:'sizes',name:'Extreme wide shot',aka:'Extreme long shot, XWS, establishing shot',
+ what:'The place is the star and the person is just a tiny speck. It shows where we are and how small or alone someone is.',
+ seen:'Opening shots in Westerns and big adventure movies, like Lawrence of Arabia and The Lord of the Rings',
+ geek:'The person fills under a fifth of the picture height. The camera is far away, still, and at eye level. It is often the first shot of a scene, so it is also called an establishing shot.',
+ ask:'Extreme wide shot: camera far away on a locked-off tripod, the person is tiny (under a fifth of the frame height), sky, ground and landscape fill the frame, eye-level camera, no camera move.',
+ run:sz(800,520,.2,'EXTREME WIDE: the place first, the person tiny')},
+{cat:'sizes',name:'Wide shot',aka:'Long shot, WS',
+ what:'You see the whole person from head to toe, with lots of space around them. It shows where they are standing.',
+ seen:'Dance scenes, chase scenes, and Westerns',
+ geek:'The person is about a third of the picture height. Good when body movement or the setting matters more than the face.',
+ ask:'Wide shot: the whole body visible with lots of empty space around it, the person about one third of the frame height, camera at eye level and still.',
+ run:sz(800,470,.52,'WIDE: whole person plus the space around them')},
+{cat:'sizes',name:'Full shot',aka:'Full-length shot, FS, head-to-toe',
+ what:'The person fills the picture from the top of their head to their shoes. You can see their clothes and how they stand.',
+ seen:'Fashion videos, walking scenes, and fight or dance scenes',
+ geek:'Leave a little room above the head and below the feet so nothing is cut off.',
+ ask:'Full shot: the person from head to toe fills the frame with a small gap above the head and below the feet, eye-level camera, no camera move.',
+ run:sz(800,462,1.18,'FULL SHOT: head to toe')},
+{cat:'sizes',name:'Medium wide shot',aka:'Cowboy shot, American shot, three-quarter shot',
+ what:'The picture cuts off at about the middle of the thigh. It is called the cowboy shot because it keeps the gun belt in view.',
+ seen:'Westerns, and scenes where people walk and talk',
+ geek:'Frame from the top of the head down to mid-thigh. Keep the camera at eye level.',
+ ask:'Medium wide (cowboy) shot: frame from the top of the head to mid-thigh, camera at eye level, a small gap above the head.',
+ run:sz(800,335,1.87,'COWBOY SHOT: cuts at mid-thigh')},
+{cat:'sizes',name:'Medium shot',aka:'Mid shot, waist shot, MS',
+ what:'You see the person from the waist up. It is the shot you use when someone is talking. You can see their face and their hands.',
+ seen:'Interviews, TV shows, news, and vlogs',
+ geek:'Cut at the waist, not at a joint like the elbow, so the picture looks natural.',
+ ask:'Medium shot: frame from the top of the head to the waist, camera at eye level, a little space above the head, steady and still.',
+ run:sz(800,310,2.14,'MEDIUM SHOT: waist up')},
+{cat:'sizes',name:'Medium close-up',aka:'MCU, chest-up shot, head-and-shoulders',
+ what:'Closer than a medium shot. You see the head and the top of the chest. You can read their face and it still feels comfortable.',
+ seen:'Talking-head videos, interviews, and TV drama',
+ geek:'Frame from mid-chest to just above the head, with the eyes about one third down from the top.',
+ ask:'Medium close-up: frame from mid-chest to just above the head, eyes on the upper third line, camera at eye level.',
+ run:sz(800,255,2.9,'MEDIUM CLOSE-UP: chest up')},
+{cat:'sizes',name:'Close-up',aka:'CU, tight shot, face shot',
+ what:'The face fills the picture. You can see exactly how the person feels.',
+ seen:'Emotional moments in movies, reaction shots, and portraits',
+ geek:'Frame from just above the hair to the base of the neck. The eyes sit a little above the middle.',
+ ask:'Close-up: the face fills the frame from just above the hair to the base of the neck, eyes slightly above center, eye-level camera.',
+ run:sz(800,200,4.5,'CLOSE-UP: the face')},
+{cat:'sizes',name:'Extreme close-up',aka:'ECU, XCU, choker, detail shot',
+ what:'Super close. You only see one small part, like just the eyes. It feels very tense or very personal.',
+ seen:'Tense moments in Westerns, horror and thrillers, like the stare-downs in The Good, the Bad and the Ugly',
+ geek:'Frame from the eyebrows to the cheeks so only the eyes and brows are in the picture.',
+ ask:'Extreme close-up: only the eyes and eyebrows fill the frame, sharp focus on the eyes, camera at eye level, tripod still.',
+ run:sz(800,190,10.5,'EXTREME CLOSE-UP: just the eyes',{tick:function(t,S){S.figs[0].gaze=Math.sin(t/800)*4.2;}})},
+{cat:'sizes',name:'Insert shot',aka:'Detail shot, cutaway to an object',
+ what:'A close-up of an object that matters to the story, like a clock, a letter or a phone. It tells you to pay attention to it.',
+ seen:'Mystery and spy movies, cooking videos, and how-to videos',
+ geek:'No person is needed. The object fills most of the picture and is sharp.',
+ ask:'Insert shot: a close-up of a small clock on a table, the object fills most of the frame and is sharp, the second hand and minute hand moving, camera still.',
+ run:function(st){return shot(st,{dur:5600,cam:t=>Lk(1235,598,7*(1+.03*Math.sin(t/1900))),chip:()=>'INSERT: a close look at one object',tick:function(t,S){if(S.hm)S.hm.setAttribute('transform','rotate('+(t*.06)+' 1235 612)');if(S.hh)S.hh.setAttribute('transform','rotate('+(t*.005)+' 1235 612)');}});}},
+
+/* ---------- ANGLES ---------- */
+{cat:'angles',name:'Eye level',aka:'Neutral angle, straight-on',
+ what:'The camera is at the same height as the person’s eyes. It feels normal and honest, like you are standing right there with them.',
+ seen:'Most talking scenes, interviews, and documentaries',
+ geek:'The horizon line runs straight through the eyes. The dashed line in the video shows it.',
+ ask:'Eye-level shot: camera at the same height as the person’s eyes, looking straight ahead, no tilt, horizon line at eye height.',
+ run:function(st){return shot(st,{dur:5400,cam:t=>Lk(800,470,1.15*(1+.02*Math.sin(t/2100))),after:function(S){S.hl=S.ov('<line x1="-100" x2="1700" y1="0" y2="0" stroke="#ff5a5f" stroke-width="3" stroke-dasharray="16 12"/>').firstChild;},tick:function(t,S,c){const y=c.sy+c.f*(HZ-c.fy);S.hl.setAttribute('y1',y);S.hl.setAttribute('y2',y);},chip:()=>'EYE LEVEL: the dashed line runs through the eyes'});}},
+{cat:'angles',name:'Low angle',aka:'Hero angle, looking up',
+ what:'The camera sits low and looks up. The person seems tall, strong or even scary.',
+ seen:'Superhero movies, sports ads, and the movie Citizen Kane',
+ geek:'The further down the camera goes, the more the sky shows behind the person and the less ground you see.',
+ ask:'Low-angle shot: camera placed low near the knees and tilted up at the person, sky behind their head, they look tall and powerful.',
+ run:function(st){return shot(st,{dur:5600,set:{table:false},cam:t=>{const p=seg(t,400,2200);return Object.assign(Lk(800,470,1.0),{hz:460*p,tilt:15*p});},chip:t=>t<1400?'CAMERA DROPS LOW':'LOW ANGLE: looking up makes them feel big'});}},
+{cat:'angles',name:'High angle',aka:'Looking down, high shot',
+ what:'The camera is up high and looks down. The person looks small, weak or like someone is watching them.',
+ seen:'Scenes where someone is in trouble, and big crowd or battle scenes',
+ geek:'The ground fills the background and you do not see the sky.',
+ ask:'High-angle shot: camera above the person looking down at them, no sky visible, the ground fills the background, they look small.',
+ run:function(st){return shot(st,{dur:5600,set:{table:false},cam:t=>{const p=seg(t,400,2200);return Object.assign(Lk(800,470,lerp(1.1,.97,p)),{hz:-300*p,tilt:-16*p});},chip:t=>t<1400?'CAMERA RISES UP HIGH':'HIGH ANGLE: looking down makes them feel small'});}},
+{cat:'angles',name:'Bird’s-eye view',aka:'Overhead shot, top-down, god’s-eye view',
+ what:'The camera is right above and points straight down, like looking at a map. You see the floor and the tops of heads.',
+ seen:'Cooking videos, dance scenes in old musicals, and heist or strategy scenes',
+ geek:'The camera points straight down at 90 degrees. Good for showing patterns and who is standing where.',
+ ask:'Bird’s-eye shot: camera directly overhead pointing straight down, we see the top of the head and shoulders and the floor, a person walking in a slow circle around a round table.',
+ run:topDown},
+{cat:'angles',name:'Dutch angle',aka:'Dutch tilt, canted angle, tilted camera',
+ what:'The camera is tipped to one side, so the ground looks crooked. It makes things feel odd, scary or out of balance.',
+ seen:'Horror and thrillers, the 1960s Batman TV show, and The Third Man',
+ geek:'Roll the camera 10 to 25 degrees. A small tilt looks like a mistake, so go big enough to be clear.',
+ ask:'Dutch angle: camera rolled about 15 degrees so the horizon is tilted, medium shot of the person, unsettled mood.',
+ run:function(st){return shot(st,{dur:5600,set:{table:false},cam:t=>{const p=seg(t,400,2000);return Object.assign(Lk(800,470,1.2),{roll:-18*p+Math.sin(t/700)*.8*p});},chip:t=>t<1200?'CAMERA TIPS OVER':'DUTCH ANGLE: the ground looks crooked'});}},
+{cat:'angles',name:'Over-the-shoulder shot',aka:'OTS, over-shoulder',
+ what:'You look past the back of one person’s head and shoulder at the person they are talking to. It makes you feel like you are in the conversation.',
+ seen:'Talking scenes in almost every movie and TV show, and interviews',
+ geek:'The shoulder and head in front are dark and a bit out of focus. They frame the person you are watching.',
+ ask:'Over-the-shoulder shot: the dark back of one person’s head and shoulder in the left foreground, the other person in focus on the right facing the camera, medium close-up.',
+ run:function(st){return shot(st,{dur:5600,set:{table:false,people:[{x:800,yaw:-.55}]},cam:t=>Object.assign(Lk(800,300,2.3,1020,480),{dolly:.25*seg(t,0,5400)}),after:function(S){S.fg=S.ov(OTS_FG).querySelector('.fg');},tick:function(t,S){S.fg.setAttribute('transform','translate('+(Math.sin(t/900)*5)+' '+(Math.sin(t/1300)*4)+')');},chip:()=>'OVER THE SHOULDER: the front shoulder frames the person'});}},
+{cat:'angles',name:'POV shot',aka:'Point-of-view, first-person, subjective camera',
+ what:'You see exactly what a character sees, as if the camera is their eyes. It bobs a little because they are walking.',
+ seen:'Horror movies like Halloween, found-footage films, and first-person video games',
+ geek:'Add a gentle up-and-down bob and a little side sway. Dark edges help it feel like looking out of a mask or a pair of eyes.',
+ ask:'POV shot: the camera is the character’s eyes, walking slowly toward a person, a gentle walking bob, slight dark vignette at the edges.',
+ run:function(st){return shot(st,{dur:5200,set:{people:[{x:800,yaw:.3}]},cam:t=>{const p=seg(t,0,5000);return Object.assign(Lk(800,430,1.1),{dolly:1.1*p,ty:14*Math.sin(t*.0118)*(.4+.6*p),tx:9*Math.sin(t*.0059),roll:.5*Math.sin(t*.0059)});},after:function(S){S.cam.parentNode.appendChild($('div','vig'));},chip:()=>'POV: you are the camera, walking forward'});}},
+{cat:'angles',name:'Two-shot',aka:'2-shot, two-person shot',
+ what:'Two people are in the picture together. You see how they act with each other.',
+ seen:'Conversations, interviews, and comedy duos',
+ geek:'Usually a medium shot with both people facing each other, so you can see both faces.',
+ ask:'Two-shot: two people facing each other in the same medium shot, both faces visible, camera at eye level with a very slow push in.',
+ run:function(st){return shot(st,{dur:5600,set:{table:false,people:[{x:540,yaw:.8},{x:1060,yaw:-.8,jacket:'#a05a3c',hair:'#b9893f',skin:'#c68a64'}]},cam:t=>Object.assign(Lk(800,360,1.6),{dolly:.3*seg(t,0,5400)}),chip:()=>'TWO-SHOT: both people in one picture'});}},
+{cat:'angles',name:'Rule of thirds',aka:'Thirds grid, off-center framing',
+ what:'Picture the screen cut into 9 boxes. Put the eyes on the top line and the person on a side line, looking toward the empty space. It looks better than putting them dead center.',
+ seen:'Almost every movie and photo. Your phone camera can show this grid.',
+ geek:'Place the eyes on the upper third line. Leave space in front of the face for them to look into.',
+ ask:'Rule-of-thirds framing: person on the left vertical third line, eyes on the upper horizontal third line, looking toward the open space on the right.',
+ run:function(st){return shot(st,{dur:5600,set:{people:[{x:800,yaw:.6}]},cam:t=>{const p=seg(t,900,2600);return Lk(800,190,1.7,lerp(800,533,p),lerp(450,300,p));},after:function(S){S.gr=S.ov('<g stroke="#fff" stroke-width="3" opacity=".7"><line x1="533.3" y1="0" x2="533.3" y2="900"/><line x1="1066.6" y1="0" x2="1066.6" y2="900"/><line x1="0" y1="300" x2="1600" y2="300"/><line x1="0" y1="600" x2="1600" y2="600"/></g><circle cx="533.3" cy="300" r="14" fill="#ff5a5f"/>');},chip:t=>t<900?'CENTERED: eyes in the middle':t<2600?'MOVING THE PERSON TO THE LINES':'THIRDS: eyes on the top line, face on the left line'});}},
+
+/* ---------- MOVES ---------- */
+{cat:'moves',name:'Pan',aka:'Panning, horizontal pan',
+ what:'The camera stays in one spot and turns left or right, like you turning your head. It shows what is beside you.',
+ seen:'Following a car or a runner, and showing off a big view',
+ geek:'The camera does not travel, so the whole picture slides together. Nothing moves faster than anything else.',
+ ask:'Pan: camera on a tripod turns slowly from left to right, starting on a tree and ending on a table with a lamp, smooth ease in and ease out.',
+ run:function(st){return shot(st,{dur:5200,cam:t=>Lk(lerp(330,1330,seg(t,500,4300)),420,1.3),chip:()=>'PAN: the camera turns, it does not move'});}},
+{cat:'moves',name:'Tilt',aka:'Tilt up, tilt down',
+ what:'The camera stays in one spot and nods up or down, like looking from someone’s shoes up to their face.',
+ seen:'Showing a tall building, or a hero from boots to head',
+ geek:'Like a pan, but up and down. The camera does not travel.',
+ ask:'Tilt up: camera on a tripod nods slowly upward from the person’s boots to their face, smooth start and stop, no other movement.',
+ run:function(st){return shot(st,{dur:5200,cam:t=>Lk(800,lerp(770,200,seg(t,400,3900)),1.45),chip:()=>'TILT: the camera nods up'});}},
+{cat:'moves',name:'Push in',aka:'Dolly in, move in, track in',
+ what:'The camera really moves closer to the person. Things close to the camera grow faster than far things, so you feel pulled into the scene.',
+ seen:'Big moments in dramas and thrillers, when a character realizes something',
+ geek:'A dolly is a small cart with wheels or rails that the camera rides on. Watch the leaves in the corners zoom past.',
+ ask:'Push in (dolly in): camera physically moves slowly forward toward the person from a medium-wide shot to a medium shot, smooth and steady.',
+ run:function(st){return shot(st,{dur:5200,cam:t=>Object.assign(Lk(800,400,1.15),{dolly:1.25*seg(t,400,4500)}),chip:()=>'PUSH IN: the camera moves closer'});}},
+{cat:'moves',name:'Pull out',aka:'Dolly out, pull back, reveal',
+ what:'The camera moves away from the person and shows more and more of the scene. It can feel lonely or surprising.',
+ seen:'The end of a scene, or when the situation turns out to be much bigger than you thought',
+ geek:'The reverse of a push in. Watch the world around the person appear.',
+ ask:'Pull out (dolly out): camera starts on a medium close-up and slowly moves backward to reveal the whole landscape around the person, smooth and steady.',
+ run:function(st){return shot(st,{dur:5400,cam:t=>{const p=seg(t,400,4700);return Object.assign(Lk(800,lerp(300,450,p),2.1),{dolly:-5.5*p});},chip:()=>'PULL OUT: the camera moves away'});}},
+{cat:'moves',name:'Truck',aka:'Tracking shot, sideways dolly, crab move',
+ what:'The camera slides sideways, often keeping up with someone who is walking. Close things whip by fast and far things drift slowly, so it feels deep.',
+ seen:'Walk-and-talk scenes, side-on chase shots, and music videos',
+ geek:'Watch the fence posts. They move fast. The trees move slower and the hills barely move at all. That difference is called parallax.',
+ ask:'Tracking shot: camera slides sideways on a dolly at walking pace, keeping a walking person centered in a medium shot while the fence and trees slide past at different speeds.',
+ run:function(st){const dur=5400;return shot(st,{dur:dur,set:{table:false,posts:true,people:[{x:800,yaw:.9}]},cam:t=>Object.assign(Lk(800,430,1.25),{tx:1000*dr(t,dur)}),tick:function(t,S,c){const F=S.figs[0];F.x=800+c.tx;F.walk(t*.01);},chip:()=>'TRUCK: near things slide fast, far things slide slow'});}},
+{cat:'moves',name:'Pedestal',aka:'Crane up, jib shot, boom up',
+ what:'The camera rises straight up (or goes straight down) without tilting. A crane or jib is a big arm that does this.',
+ seen:'Reveals over a wall, big openings and endings of movies, and concerts',
+ geek:'The camera does not tilt, so the horizon stays put while near things slide down faster than far things.',
+ ask:'Pedestal up (crane up): camera rises straight up from knee height to above head height without tilting, the person and background slide down the frame at different speeds.',
+ run:function(st){return shot(st,{dur:5400,cam:t=>Object.assign(Lk(800,450,1.2),{ty:lerp(260,-260,seg(t,400,4600))}),chip:()=>'PEDESTAL: the camera rises, no tilting'});}},
+{cat:'moves',name:'Orbit',aka:'Arc shot, circle track, 360',
+ what:'The camera circles around the person and keeps looking at them. The background slides past behind them. It feels grand and dramatic.',
+ seen:'Hero moments, music videos, and product shots',
+ geek:'Watch the background go one way while the foreground leaves go the other. That is how you can tell the camera is really circling.',
+ ask:'Orbit shot: camera circles slowly around the person in a half circle at chest height, always keeping them centered, the background sliding behind them.',
+ run:function(st){return shot(st,{dur:5400,set:{table:false},cam:t=>{const tx=lerp(-380,380,seg(t,300,5000));return Object.assign(Lk(800-tx,380,1.7),{tx:tx});},tick:function(t,S,c){const F=S.figs[0];F.yaw=-.9*c.tx/380;F.set();},chip:()=>'ORBIT: the camera circles around the person'});}},
+{cat:'moves',name:'Handheld',aka:'Shaky cam, documentary look',
+ what:'Someone holds the camera in their hands, so it wobbles a little. It feels real, quick and exciting, like you are right there.',
+ seen:'Documentaries, war movies like Saving Private Ryan, and the TV show The Office',
+ geek:'Keep the shake small and random. Too much shake makes people dizzy.',
+ ask:'Handheld camera: small irregular wobble and slight drift as if held by a person, medium close-up of the person, natural and unplanned feeling.',
+ run:function(st){const n=(t,a)=>Math.sin(t*.0031*a+a*1.7)*.5+Math.sin(t*.0073*a+a*4.1)*.3+Math.sin(t*.0127*a+a*2.3)*.2;return shot(st,{dur:5200,set:{table:false},cam:t=>Object.assign(Lk(800+n(t,1)*10,330+n(t,2)*8,1.8*(1+.012*n(t,4))),{roll:n(t,3)*.9,tx:n(t,5)*8,ty:n(t,6)*6}),chip:()=>'HANDHELD: small, uneven wobble'});}},
+{cat:'moves',name:'Zoom vs dolly',aka:'Zoom in versus dolly in',
+ what:'Both get you closer, but not the same way. A zoom just makes the picture bigger, so everything grows together. A dolly moves the camera itself, so the person grows much faster than the background.',
+ seen:'Zooms are common in 1970s movies and sports on TV. Dollies are used in most modern dramas.',
+ geek:'A zoom changes the lens. A dolly changes where the camera is. Compare the hills and trees in each half.',
+ ask:'Show the difference between a zoom and a dolly: first zoom in on the person with the lens so the whole picture scales together, then dolly in with the camera so the background changes less than the foreground.',
+ run:function(st){return shot(st,{dur:7000,cam:t=>{if(t<3300){const p=seg(t,400,2300);return Lk(800,420,lerp(1.2,1.78,p));}const p=seg(t,3800,5700);return Object.assign(Lk(800,420,1.2),{dolly:1.3*p});},chip:t=>t<3300?'ZOOM: everything scales together':'DOLLY: the background changes less than the person'});}},
+{cat:'moves',name:'Dolly zoom',aka:'Vertigo effect, Hitchcock zoom, Jaws shot',
+ what:'The camera moves back while the lens zooms in. The person stays the same size but the background seems to stretch. It feels like the world is warping.',
+ seen:'Vertigo (1958), where it began, and Jaws',
+ geek:'The camera moves away and the lens zooms in by the same amount. The person stays the same size, but the background grows.',
+ ask:'Dolly zoom (Vertigo effect): camera dollies backward while the lens zooms in, the person stays the same size in the frame while the background stretches and grows behind them.',
+ run:function(st){return shot(st,{dur:7000,cam:t=>{const d=-3.4*(seg(t,500,3000)-seg(t,3900,6400));return Object.assign(Lk(800,400,1.45*(4-d)/4),{dolly:d});},chip:t=>t<3500?'DOLLY OUT + ZOOM IN: person same size, background grows':t<3900?'HOLD':'DOLLY IN + ZOOM OUT: the background relaxes'});}},
+{cat:'moves',name:'Whip pan',aka:'Swish pan, flash pan, zip pan',
+ what:'The camera spins super fast to the side so the picture turns into a blur. It is often used to jump to the next thing in a fun, quick way.',
+ seen:'Edgar Wright’s comedies and the movie Whiplash',
+ geek:'The blur hides the cut, so you can join two shots from different places and times.',
+ ask:'Whip pan: camera holds on one person, then whips very fast to the right with heavy motion blur and lands on a second person, quick and snappy.',
+ run:function(st){return shot(st,{dur:3800,set:{blur:1,people:[{x:800,yaw:.2},{x:2150,yaw:-.3,jacket:'#a05a3c',hair:'#b9893f',skin:'#c68a64'}]},cam:t=>{const q=clamp((t-900)/330);const e=q<.5?4*q*q*q:1-Math.pow(-2*q+2,3)/2;return Lk(lerp(800,2150,e),380,1.35);},tick:function(t,S){const q=clamp((t-900)/330);S.blurNode.setAttribute('stdDeviation',(S.W*.045*Math.sin(Math.PI*q))+' 0');},chip:t=>t<900?'HOLD ON PERSON ONE':t<1300?'WHIP!':'LANDS ON PERSON TWO'});}},
+{cat:'moves',name:'Rack focus',aka:'Focus pull, pull focus, shift focus',
+ what:'First the flower is sharp and the person is blurry. Then the focus slides over and the person gets sharp while the flower turns blurry. It tells your eyes where to look.',
+ seen:'Talking scenes where a character’s eyes move to something, and thrillers that reveal a clue',
+ geek:'The camera lens changes which distance is in focus. Sharp near, blurry far becomes blurry near, sharp far.',
+ ask:'Rack focus: start with the flower in the foreground sharp and the person behind it blurry, then smoothly shift focus so the person becomes sharp and the flower blurs.',
+ run:function(st){return shot(st,{dur:4700,set:{table:false,flower:true,people:[{x:800,yaw:.15}]},cam:t=>Lk(800,430,1.35),tick:function(t,S){const q=seg(t,2200,3000),W=S.W,bf='blur('+(W*.026*q)+'px)',bb='blur('+(W*.026*(1-q))+'px)';S.L.fore.ly.style.filter=bf;['sky','far','back','mid'].forEach(k=>{S.L[k].ly.style.filter=bb;});},chip:t=>t<2200?'FOCUS ON: the flower':t<3000?'FOCUS MOVES':'FOCUS ON: the person'});}}
+];
+
+/* ---------- build the page ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let picked=new Set();
+try{picked=new Set(JSON.parse(localStorage.getItem('shotLib.picked')||'[]'));}catch(e){}
+const main=document.getElementById('sections');
+let n=0;
+CATS.forEach(cat=>{
+  const sec=$('section','cat');sec.id=cat.id;
+  sec.append($('h2',null,cat.name),$('p',null,cat.blurb));
+  const grid=$('div','grid');sec.appendChild(grid);main.appendChild(sec);
+  D.filter(d=>d.cat===cat.id).forEach(d=>{
+    n++;d.id='S'+String(n).padStart(2,'0');
+    const card=$('article','card');card.dataset.id=d.id;
+    const fr=$('div','frame');
+    const sc=$('div','scene');const st=$('div','stage');st._t=[];
+    fr.append(sc,st,$('div','tc',d.id));
+    d.stage=st;
+    const b=$('div','body');
+    const tt=$('div','title');tt.append($('span','id',d.id),$('h3',null,d.name));
+    const aka=$('p','aka');aka.innerHTML='<b>Also called:</b> ';aka.append(d.aka);
+    const ask=$('div','ask');
+    const at=$('p','ask-t',d.ask);
+    const btns=$('div','btns');
+    const cp=$('button','primary','Copy this');cp.type='button';
+    const ad=$('button',null,'Save to my list');ad.type='button';
+    cp.addEventListener('click',()=>copy(d.ask,cp,'Copy this'));
+    ad.addEventListener('click',()=>{picked.has(d.id)?picked.delete(d.id):picked.add(d.id);sync();});
+    d.addBtn=ad;d.card=card;
+    btns.append(cp,ad);
+    ask.append($('div','ask-l','Copy this and paste it to Claude'),at,btns);
+    b.append(tt,aka,$('p','what',d.what),$('p','seen','Seen in: '+d.seen));
+    if(d.geek){const g=$('details','geek');g.append($('summary',null,'For the curious'),$('p',null,d.geek));b.appendChild(g);}
+    b.appendChild(ask);
+    card.append(fr,b);grid.appendChild(card);
+  });
+});
+picked=new Set([...picked].filter(id=>D.some(d=>d.id===id)));
+
+/* ---------- playback ---------- */
+function stop(d){const st=d.stage;st._t.forEach(clearTimeout);st._t=[];if(st._raf)cancelAnimationFrame(st._raf);st._raf=0;}
+function play(d){stop(d);const st=d.stage;st.className='stage';st.innerHTML='';let dur=3000;try{dur=d.run(st);}catch(e){if(window.console)console.error(e);return;}if(!RM)later(st,dur,()=>play(d));}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const d=D.find(x=>x.card===e.target);if(!d)return;if(e.isIntersecting){if(!d.on){d.on=true;play(d);}}else{d.on=false;stop(d);}}),{threshold:.2});
+D.forEach(d=>io.observe(d.card));
+
+/* ---------- copy + tray ---------- */
+function copy(text,btn,label){
+  const done=()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent=label,1400);};
+  try{navigator.clipboard.writeText(text).then(done,()=>fallback(btn));}catch(e){fallback(btn);}
+}
+function fallback(btn){const p=btn.closest('.ask,.tray-in');const el=p&&(p.querySelector('.ask-t')||p.querySelector('textarea'));if(el){if(el.select){el.closest('.tray-out').hidden=false;document.getElementById('trayShow').textContent='Hide my list';el.select();}else{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);}}btn.textContent='Selected: press Ctrl+C';setTimeout(()=>btn.textContent=btn.id==='trayCopy'?'Copy my list':'Copy this',2200);}
+const tray=document.getElementById('tray'),sum=document.getElementById('traySum'),txt=document.getElementById('trayText'),out=document.getElementById('trayOut');
+function combined(){const sel=D.filter(d=>picked.has(d.id));return 'Shots I want (mix these):\n'+sel.map(d=>'- '+d.name+' ('+d.id+'): '+d.ask).join('\n');}
+function sync(){
+  D.forEach(d=>{const on=picked.has(d.id);d.addBtn.classList.toggle('on',on);d.addBtn.textContent=on?'Saved ✓':'Save to my list';d.card.classList.toggle('added',on);});
+  const k=picked.size;tray.hidden=k===0;
+  const names=D.filter(d=>picked.has(d.id)).map(d=>d.name).join(', ');
+  sum.innerHTML='';sum.append(k+' in your list ');const sp=$('span',null,names);sum.appendChild(sp);
+  txt.value=combined();
+  try{localStorage.setItem('shotLib.picked',JSON.stringify([...picked]));}catch(e){}
+}
+document.getElementById('trayShow').addEventListener('click',e=>{out.hidden=!out.hidden;e.target.textContent=out.hidden?'Show my list':'Hide my list';});
+document.getElementById('trayCopy').addEventListener('click',e=>copy(combined(),e.target,'Copy my list'));
+document.getElementById('trayClear').addEventListener('click',()=>{picked.clear();sync();});
+sync();
+})();
+</script>
+
+</body>
+</html>

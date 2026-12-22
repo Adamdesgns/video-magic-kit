@@ -1,0 +1,19 @@
+{
+  "theme": { "ink": "#111111", "type": "#F6EFE2", "accent": "#EF4222", "second": "#F2B632" },
+  "hook": { "headline": "VIDEO MAGIC", "sub": "MAKE LAUNCH VIDEOS WITH CLAUDE" },
+  "hero": { "before": "$", "value": 0, "after": "", "label": "THE WHOLE KIT IS FREE" },
+  "counts": [
+    { "value": 30, "label": "SHOTS" },
+    { "value": 18, "label": "LIGHTING LOOKS" },
+    { "value": 41, "label": "EFFECTS" },
+    { "value": 32, "label": "CAPTION STYLES" }
+  ],
+  "bars": {
+    "title": "WHAT'S IN THE LIBRARY",
+    "rows": [{ "name": "EFFECTS", "value": 41 }, { "name": "CAPTIONS", "value": 32 }, { "name": "SHOTS", "value": 30 }, { "name": "LIGHTING", "value": 18 }],
+    "note": "EVERY ONE HAS A LINE YOU CAN PASTE TO CLAUDE"
+  },
+  "tunnel": { "headline": "ONE PROMPT", "lines": ["PASTE IT INTO CLAUDE CODE", "SAY WHO THE VIDEO IS FOR", "CLAUDE SHOWS YOU A PLAN FIRST"] },
+  "wall": ["SLAM", "SPIN", "DRAG", "STAMP", "SPIKE", "SWING"],
+  "end": { "title": "VIDEO MAGIC", "link": "ADAMDESGNS.COM" }
+}

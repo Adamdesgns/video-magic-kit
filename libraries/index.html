@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0}</style>
+<title>Beginner Film Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@800&display=swap">
+<style>
+/* Layout: front door of the library. Four big doors (one per lookbook), each with a tiny live preview, in the order you'd use them to make a film. */
+:root{
+  --bg:#eceef2; --surface:#ffffff; --fg:#14171c; --muted:#59606c; --line:#d5d9e0;
+  --accent:#c8282d; --on-accent:#ffffff; --ask:#f3f4f7;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1013; --surface:#171a1f; --fg:#e7e9ed; --muted:#9aa1ad; --line:#272b32;
+  --accent:#ff5a5f; --on-accent:#1c0a0b; --ask:#1d2127; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1013; --surface:#171a1f; --fg:#e7e9ed; --muted:#9aa1ad; --line:#272b32;
+  --accent:#ff5a5f; --on-accent:#1c0a0b; --ask:#1d2127; color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 60px}
+.wrap{max-width:1100px;margin:0 auto}
+header.top{padding-block:44px 10px;display:grid;gap:16px}
+.eyebrow{font:700 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);animation:rec 1.6s steps(1) infinite}
+@keyframes rec{50%{opacity:.25}}
+h1{font:850 clamp(40px,7.5vw,84px)/.95 var(--f-display);font-variation-settings:"wdth" 112;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{max-width:60ch;color:var(--muted);font-size:18px;margin:0}
+h2{font:800 clamp(24px,3.2vw,34px)/1.05 var(--f-display);font-variation-settings:"wdth" 108;margin:44px 0 6px}
+.sub{margin:0 0 20px;color:var(--muted);max-width:62ch}
+.doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr));gap:22px}
+a.door{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;text-decoration:none;color:inherit;min-width:0}
+a.door:hover,a.door:focus-visible{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);outline:none}
+.door-b{padding:16px 18px 18px;display:grid;gap:8px}
+.step{font:700 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.door h3{font:800 26px/1.1 var(--f-display);font-variation-settings:"wdth" 106;margin:0}
+.door p{margin:0;color:var(--muted)}
+.go{justify-self:start;margin-top:6px;font:700 14px/1 var(--f-body);padding:11px 16px;border-radius:7px;background:var(--accent);color:var(--on-accent)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:0;padding:0;list-style:none}
+.how li{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:6px}
+.how b{font:800 17px/1.2 var(--f-display)}
+.how span{color:var(--muted);font-size:15px}
+.foot{margin-top:44px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.foot a{color:var(--accent);font-weight:600;text-decoration:none}
+.foot a:hover,.foot a:focus-visible{text-decoration:underline}
+
+/* live previews (always dark, like footage) */
+.pv{position:relative;aspect-ratio:16/9;overflow:hidden;background:#000;container-type:inline-size}
+.sky{position:absolute;inset:0;background:linear-gradient(180deg,#2a3a6a 0%,#9c5470 48%,#e98a5a 72%,#f6b56a 86%)}
+.hills{position:absolute;inset:0;width:100%;height:100%}
+.who{position:absolute;left:50%;bottom:12%;height:42%;aspect-ratio:10/24;transform:translateX(-50%);fill:#140d1c}
+/* shots: push in and pull out */
+.pv-shot .set{position:absolute;inset:0;animation:push 7s ease-in-out infinite alternate;transform-origin:50% 38%}
+@keyframes push{0%,15%{transform:scale(1)}85%,100%{transform:scale(2.6)}}
+.tag{position:absolute;top:5%;left:4%;font:700 2.2cqw/1 var(--f-mono);color:#fff;background:rgba(0,0,0,.6);padding:.45em .6em;border-radius:.4em;letter-spacing:.05em;z-index:3}
+/* lighting: a light swings around a head */
+.pv-light{background:#07080c}
+.bust{position:absolute;left:0;bottom:0;width:100%;height:92%}
+.beam{position:absolute;inset:0;mix-blend-mode:screen;background:radial-gradient(circle at var(--x,20%) 30%,rgba(255,214,160,.95) 0,rgba(255,180,110,.35) 22%,transparent 46%);animation:swing 6s ease-in-out infinite alternate}
+@property --x{syntax:"<percentage>";inherits:false;initial-value:20%}
+@keyframes swing{from{--x:14%}to{--x:86%}}
+/* effects: before and after */
+.pv-fx .after{position:absolute;inset:0;filter:saturate(1.35) contrast(1.15);animation:clipA 6s ease-in-out infinite}
+.pv-fx .tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,150,175,.75),rgba(0,120,150,.45) 42%,rgba(255,140,50,.6) 78%);mix-blend-mode:soft-light}
+@keyframes clipA{0%,100%{clip-path:inset(0 0 0 75%)}50%{clip-path:inset(0 0 0 25%)}}
+.pv-fx .bar{position:absolute;top:0;bottom:0;width:2px;background:#fff;animation:barA 6s ease-in-out infinite;box-shadow:0 0 6px rgba(0,0,0,.6)}
+@keyframes barA{0%,100%{left:75%}50%{left:25%}}
+/* captions: words light up */
+.pv-cap{background:radial-gradient(circle at 20% 72%,rgba(255,170,70,.45),transparent 22%),radial-gradient(circle at 76% 62%,rgba(70,150,255,.42),transparent 28%),linear-gradient(180deg,#05070d,#161b2d)}
+.words{position:absolute;left:0;right:0;bottom:16%;display:flex;justify-content:center;flex-wrap:wrap;gap:.1em .35em;font:800 5.4cqw/1.2 Montserrat,sans-serif;text-transform:uppercase;color:#fff;padding:0 8%}
+.words span{-webkit-text-stroke:.6cqw #000;paint-order:stroke fill;animation:lit 3.2s steps(1) infinite}
+.words span:nth-child(1){animation-delay:0s}.words span:nth-child(2){animation-delay:.8s}.words span:nth-child(3){animation-delay:1.6s}.words span:nth-child(4){animation-delay:2.4s}
+@keyframes lit{0%{color:#ffd400}25%,100%{color:#fff}}
+@media (prefers-reduced-motion: reduce){.eyebrow::before,.pv *{animation:none!important}}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">Free · No film school needed</div>
+    <h1>Beginner Film Library</h1>
+    <p class="lede">You can picture the video you want. You just don't know what the stuff is called. Here you watch little videos, find the one that looks right, and copy a line to paste to Claude. That's it.</p>
+  </header>
+
+  <h2>Pick a door</h2>
+  <p class="sub">They're in the order you'd use them to make a film. Start anywhere you like.</p>
+  <div class="doors">
+    <a class="door" href="shots.html">
+      <div class="pv pv-shot"><div class="set"><div class="sky"></div><svg class="hills" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 Q28 47 58 57 T118 51 T160 55 V90 H0Z" fill="#46304f"/><path d="M0 71 Q40 60 82 69 T160 65 V90 H0Z" fill="#24192f"/></svg><svg class="who" viewBox="0 0 10 24" aria-hidden="true"><circle cx="5" cy="3" r="2.6"/><path d="M2 8 Q5 6 8 8 L7.6 16 L8.2 24 H6.2 L5 17.5 L3.8 24 H1.8 L2.4 16Z"/></svg></div><span class="tag">PUSH IN</span></div>
+      <div class="door-b"><span class="step">Step 1 · Shots</span><h3>Shot Library</h3><p>30 shots. Where the camera sits and how it moves. Close-ups, wide shots, pans, push-ins and more.</p><span class="go">Open the Shot Library</span></div>
+    </a>
+    <a class="door" href="lighting.html">
+      <div class="pv pv-light"><svg class="bust" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="50" cy="42" r="17" fill="#3a3f4b"/><path d="M14 100 C16 72 33 62 50 62 C67 62 84 72 86 100Z" fill="#2c313b"/></svg><div class="beam"></div><span class="tag">MOVE THE LIGHT</span></div>
+      <div class="door-b"><span class="step">Step 2 · Light</span><h3>Lighting Library</h3><p>18 looks. Where the light comes from changes everything. Soft, scary, sunny, dramatic.</p><span class="go">Open the Lighting Library</span></div>
+    </a>
+    <a class="door" href="effects.html">
+      <div class="pv pv-fx"><div class="sky"></div><div class="after"><div class="sky"></div><div class="tint"></div></div><div class="bar"></div><span class="tag">BEFORE / AFTER</span></div>
+      <div class="door-b"><span class="step">Step 3 · Effects</span><h3>Effects Library</h3><p>41 effects. How one clip turns into the next, color looks, slow motion, old-tape looks.</p><span class="go">Open the Effects Library</span></div>
+    </a>
+    <a class="door" href="captions.html">
+      <div class="pv pv-cap"><div class="words"><span>I</span><span>built</span><span>it</span><span>myself</span></div><span class="tag">WORDS LIGHT UP</span></div>
+      <div class="door-b"><span class="step">Step 4 · Words</span><h3>Caption Lookbook</h3><p>32 ways to put words on the screen. Pop-ups, movie subtitles, glowing signs.</p><span class="go">Open the Caption Lookbook</span></div>
+    </a>
+  </div>
+
+  <h2>How it works</h2>
+  <p class="sub">Every page works the same way.</p>
+  <ol class="how">
+    <li><b>1. Watch</b><span>Each card plays a little video of one thing, with its real name.</span></li>
+    <li><b>2. Pick</b><span>Find the one that looks like what's in your head.</span></li>
+    <li><b>3. Copy and paste</b><span>Press Copy, then paste it to Claude. Claude does the hard part.</span></li>
+  </ol>
+
+  <footer class="foot">Made by <a target="_blank" rel="noopener" href="https://x.com/AdamDesgns">@AdamDesgns</a>. Free to use and share.</footer>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,673 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0}</style>
+<title>Effects Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@800&family=VT323&display=swap">
+<style>
+/* Layout: same editing-bay lookbook as the Caption Lookbook. Each effect is a live 16:9 frame (always dark, like footage) with name, aliases, how Claude Code makes it, and a copyable ask. */
+:root{
+  --bg:#eceef2; --surface:#ffffff; --fg:#14171c; --muted:#59606c; --line:#d5d9e0;
+  --accent:#c8282d; --on-accent:#ffffff; --ask:#f3f4f7;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1013; --surface:#171a1f; --fg:#e7e9ed; --muted:#9aa1ad; --line:#272b32;
+  --accent:#ff5a5f; --on-accent:#1c0a0b; --ask:#1d2127; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1013; --surface:#171a1f; --fg:#e7e9ed; --muted:#9aa1ad; --line:#272b32;
+  --accent:#ff5a5f; --on-accent:#1c0a0b; --ask:#1d2127; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{padding-block:40px 8px;display:grid;gap:18px}
+.eyebrow{font:700 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);animation:rec 1.6s steps(1) infinite}
+@keyframes rec{50%{opacity:.25}}
+h1{font:850 clamp(40px,7vw,78px)/.95 var(--f-display);font-variation-settings:"wdth" 112;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{max-width:64ch;color:var(--muted);font-size:17px;margin:0}
+.recipe{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:12px;max-width:900px}
+.recipe h2{font:800 14px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;margin:0}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.parts li{font:500 13px/1 var(--f-body);padding:8px 10px;border-radius:6px;background:var(--ask);border:1px solid var(--line)}
+.parts b{font-family:var(--f-mono);font-size:11px;color:var(--accent);margin-right:6px}
+.recipe p{margin:0;color:var(--muted);font-size:14px}
+.recipe q{color:var(--fg);font-style:italic}
+nav.cats{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin-top:22px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.cats a{font:600 13px/1 var(--f-body);color:var(--fg);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+nav.cats a:hover,nav.cats a:focus-visible{border-color:var(--accent);outline:none}
+nav.cats a span{font-family:var(--f-mono);color:var(--muted);margin-left:4px;font-size:11px}
+section.cat{padding-block:36px 8px;scroll-margin-top:70px}
+section.cat>h2{font:800 clamp(24px,3.2vw,34px)/1.05 var(--f-display);font-variation-settings:"wdth" 108;margin:0 0 4px}
+section.cat>p{margin:0 0 20px;color:var(--muted);max-width:65ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.card.added{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.title{display:flex;align-items:baseline;gap:10px}
+.id{font:700 11px/1 var(--f-mono);color:var(--accent);letter-spacing:.06em}
+.card h3{font:800 19px/1.15 var(--f-display);font-variation-settings:"wdth" 104;margin:0}
+.aka{font-size:13px;color:var(--muted);margin:0}
+.aka b{font-weight:600;color:var(--fg)}
+.what{margin:0;font-size:14.5px}
+.seen{font-size:12.5px;color:var(--muted);margin:0}
+.geek{font-size:12.5px;color:var(--muted)}
+.geek summary{cursor:pointer;font:600 12px/1.4 var(--f-body);padding:2px 0}
+.geek summary:hover,.geek summary:focus-visible{color:var(--accent)}
+.geek p{margin:6px 0 0}
+.geek code{font:500 12px var(--f-mono);color:var(--fg);background:var(--ask);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+.ask{margin-top:auto;background:var(--ask);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px}
+.ask-l{font:700 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ask-t{font-size:13.5px;line-height:1.5;margin:0;user-select:all}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 12.5px/1 var(--f-body);padding:8px 11px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary,button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.primary{font-size:14px;padding:10px 16px}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 28px;margin:0}
+.gloss div{padding:12px 0;border-top:1px solid var(--line)}
+.gloss dt{font:700 14.5px/1.3 var(--f-body)}
+.gloss dt small{font:500 11px var(--f-mono);color:var(--accent);margin-left:6px;letter-spacing:.04em}
+.gloss dd{margin:4px 0 0;color:var(--muted);font-size:14px}
+.foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.foot a{color:var(--accent);font-weight:600;text-decoration:none}
+.foot a:hover,.foot a:focus-visible{text-decoration:underline}
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.12);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.tray-in{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tray-sum{font:600 14px var(--f-body);flex:1;min-width:180px}
+.tray-sum span{color:var(--muted);font-weight:400}
+.tray textarea{width:100%;min-height:110px;font:13px/1.5 var(--f-body);background:var(--ask);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;box-sizing:border-box}
+.tray-out{flex-basis:100%}
+
+/* ===== frames ===== */
+.frame{position:relative;aspect-ratio:16/9;max-width:100%;overflow:hidden;background:#000;container-type:inline-size;isolation:isolate}
+.tc{position:absolute;top:3.5%;right:3%;z-index:9;font:500 1.9cqw/1 var(--f-mono);color:rgba(255,255,255,.6);letter-spacing:.05em;text-shadow:0 0 4px rgba(0,0,0,.8)}
+.stage{position:absolute;inset:0;z-index:2;overflow:hidden}
+.clip{position:absolute;inset:0}
+.chip{position:absolute;top:4%;left:3.5%;z-index:8;font:700 1.9cqw/1 var(--f-mono);color:#fff;background:rgba(0,0,0,.6);padding:.45em .6em;border-radius:.4em;letter-spacing:.05em;white-space:nowrap}
+.chip.bl{top:auto;bottom:5%}
+.chip.br{top:auto;bottom:5%;left:auto;right:3.5%}
+
+/* scene A: sunset hills with a walker */
+.sA{position:absolute;inset:0;background:linear-gradient(180deg,#2a3a6a 0%,#9c5470 48%,#e98a5a 72%,#f6b56a 86%)}
+.sun{position:absolute;left:62%;top:34%;width:14cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff7dc 0,#ffd08a 45%,rgba(255,190,110,0) 71%)}
+.cloud{position:absolute;height:4.6cqw;width:22cqw;border-radius:99px;background:rgba(255,226,214,.38);filter:blur(4px);animation:cloud 26s ease-in-out infinite alternate}
+.c1{top:12%;left:4%}.c2{top:23%;left:52%;width:15cqw;animation-duration:34s}
+@keyframes cloud{to{transform:translateX(28cqw)}}
+.hills{position:absolute;inset:0;width:100%;height:100%}
+.walker{position:absolute;bottom:14%;left:-8%;height:20%;aspect-ratio:10/24;animation:walk 9s linear infinite}
+.walker svg{display:block;height:100%;width:100%;fill:#140d1c;animation:bobW .45s ease-in-out infinite alternate}
+@keyframes walk{from{left:-8%}to{left:105%}}
+@keyframes bobW{to{transform:translateY(-3%)}}
+/* scene B: city at night */
+.sB{position:absolute;inset:0;background:linear-gradient(180deg,#070a16 0%,#1a2140 70%,#2c2440 100%)}
+.moon{position:absolute;left:62%;top:34%;width:14cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 42% 42%,#f7f3e6 0,#cfc9b8 50%,rgba(200,195,180,0) 71%)}
+.city{position:absolute;inset:0;width:100%;height:100%}
+.car{position:absolute;bottom:3.5%;left:-12%;width:9cqw;height:2cqw;animation:drive 3.2s linear infinite}
+.carb{position:absolute;inset:0;border-radius:99px;background:radial-gradient(ellipse at 88% 50%,#fff 0,#ffeeb0 22%,rgba(255,230,160,0) 60%),radial-gradient(ellipse at 10% 50%,rgba(255,40,40,.9) 0,rgba(255,40,40,0) 30%);transition:transform .3s,filter .3s}
+@keyframes drive{from{left:-12%}to{left:104%}}
+/* scene P: portrait with bokeh */
+.sP{position:absolute;inset:0;background:#0b0e16}
+.bok{position:absolute;inset:0;transition:filter .9s ease,transform .9s ease}
+.bok i{position:absolute;border-radius:50%;transform:translate(-50%,-50%)}
+.bust{position:absolute;left:0;bottom:0;width:100%;height:86%;fill:#05070b;filter:drop-shadow(0 0 1.2cqw rgba(255,190,130,.35))}
+/* ball scene */
+.sBall{position:absolute;inset:0;background:linear-gradient(#1c2333,#2d3a52)}
+.floor{position:absolute;left:0;right:0;bottom:0;height:18%;background:#11161f}
+.ball{position:absolute;left:46%;bottom:18%;width:8cqw;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd27a,#e0662b 60%,#7a2a10);animation:bounce .8s infinite}
+@keyframes bounce{0%,100%{transform:translateY(-260%);animation-timing-function:ease-in}50%{transform:translateY(0) scale(1.12,.88);animation-timing-function:ease-out}}
+.on .ball.bn{animation-duration:3.2s}
+.ball.drop{animation:drop 1.6s both}
+.ball.rev{animation:dropRev 1.6s reverse both}
+@keyframes drop{0%{transform:translateY(-330%);animation-timing-function:ease-in}55%{transform:translateY(0) scale(1.12,.88);animation-timing-function:ease-out}75%{transform:translateY(-80%);animation-timing-function:ease-in}90%,100%{transform:translateY(0)}}
+@keyframes dropRev{0%{transform:translateY(-330%);animation-timing-function:ease-in}55%{transform:translateY(0) scale(1.12,.88);animation-timing-function:ease-out}75%{transform:translateY(-80%);animation-timing-function:ease-in}90%,100%{transform:translateY(0)}}
+
+/* transitions */
+.cb{opacity:0}
+.t-cut.go .cb,.t-match.go .cb,.t-smash.go .cb{opacity:1}
+.t-cross.go .cb{animation:tFade 1s ease-in-out both}
+@keyframes tFade{from{opacity:0}to{opacity:1}}
+.blk{position:absolute;inset:0;background:#000;opacity:0;z-index:3}
+.t-dip.go .blk{animation:tDip 1.6s ease-in-out both}
+@keyframes tDip{0%{opacity:0}45%,55%{opacity:1}100%{opacity:0}}
+.t-dip.go .cb{animation:tMid 1.6s linear both}
+.t-leak.go .cb{animation:tMid 1.4s linear both}
+@keyframes tMid{0%,49.9%{opacity:0}50%,100%{opacity:1}}
+.t-whip.go .ca{animation:whipOut .4s cubic-bezier(.6,0,.9,.4) both}
+.t-whip.go .cb{animation:whipIn .42s .3s cubic-bezier(.1,.6,.4,1) both}
+@keyframes whipOut{to{transform:translateX(-100%);filter:blur(14px)}}
+@keyframes whipIn{from{opacity:1;transform:translateX(100%);filter:blur(14px)}to{opacity:1;transform:none;filter:none}}
+.t-zoom.go .ca{animation:zOut .45s ease-in both}
+@keyframes zOut{to{transform:scale(3.5);filter:blur(10px);opacity:0}}
+.t-zoom.go .cb{animation:zIn .5s .35s ease-out both}
+@keyframes zIn{from{opacity:0;transform:scale(2.6);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.t-wipe.go .cb{animation:wipe .8s ease-in-out both}
+@keyframes wipe{from{opacity:1;clip-path:inset(0 100% 0 0)}to{opacity:1;clip-path:inset(0 0 0 0)}}
+.t-iris.go .cb{animation:iris .9s ease-in-out both}
+@keyframes iris{from{opacity:1;clip-path:circle(0% at 50% 50%)}to{opacity:1;clip-path:circle(75% at 50% 50%)}}
+.t-glitch.go .ca{animation:gOut .5s steps(1) both}
+@keyframes gOut{0%{transform:translateX(3%);filter:hue-rotate(90deg) saturate(3)}20%{transform:translateX(-5%);clip-path:inset(20% 0 35% 0)}40%{transform:translate(2%,2%);filter:invert(1);clip-path:inset(0 0 60% 0)}60%{transform:translateX(-2%);filter:hue-rotate(200deg) contrast(2);clip-path:inset(45% 0 0 0)}80%,100%{opacity:0}}
+.t-glitch.go .cb{animation:gIn .45s .45s steps(1) both}
+@keyframes gIn{0%{opacity:1;transform:translateX(-4%);filter:hue-rotate(-90deg) saturate(3);clip-path:inset(30% 0 20% 0)}33%{opacity:1;transform:translateX(3%);filter:invert(1);clip-path:inset(0 0 50% 0)}66%{opacity:1;transform:translateX(-1%);filter:contrast(2);clip-path:inset(0)}100%{opacity:1;transform:none;filter:none;clip-path:inset(0)}}
+.leak{position:absolute;inset:-20%;z-index:3;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse 45% 60% at 50% 50%,rgba(255,244,214,1),rgba(255,150,60,.92) 35%,rgba(255,60,40,.5) 60%,transparent 75%)}
+.t-leak.go .leak{animation:leak 1.4s ease-in-out both}
+@keyframes leak{0%{opacity:0;transform:translateX(-50%)}50%{opacity:1;transform:translateX(0)}100%{opacity:0;transform:translateX(50%)}}
+.flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:4;pointer-events:none}
+.t-smash.go .flash,.frz .flash{animation:flash .22s ease-out both}
+@keyframes flash{0%{opacity:.95}100%{opacity:0}}
+.t-smash.go{animation:shake .4s}
+@keyframes shake{20%{transform:translate(-1.4%,.9%)}40%{transform:translate(1.2%,-1%)}60%{transform:translate(-.7%,.5%)}80%{transform:translate(.4%,-.2%)}}
+.alarm{position:absolute;inset:0;background:radial-gradient(circle,transparent 35%,rgba(255,20,40,.6));animation:alarm .5s steps(2) infinite}
+@keyframes alarm{50%{opacity:0}}
+.t-smash .sA .walker{animation-duration:20s}
+.ring{position:absolute;left:62%;top:34%;width:14cqw;aspect-ratio:1;border:2px dashed rgba(255,255,255,.9);border-radius:50%;opacity:0;z-index:3;box-sizing:border-box}
+.t-match.go .ring{animation:ring 1.6s ease-out both}
+@keyframes ring{0%{opacity:1;transform:scale(1.3)}60%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.jump .walker,.kb .walker,.kb .walker svg,.kb .cloud{animation:none}
+/* J/L cut timeline */
+.tl{position:absolute;inset:0;background:#131824;padding:7% 6%;box-sizing:border-box;display:flex;flex-direction:column;gap:5%;font-family:var(--f-mono);color:#cfd6e4}
+.tl-h{font:700 3.4cqw/1 var(--f-mono);color:#fff}
+.tl-h span{display:block;font:500 2.1cqw/1.3 var(--f-body);color:#aeb8cb;margin-top:1.2cqw}
+.tl-now{display:flex;gap:4cqw;font:700 2.6cqw/1 var(--f-mono)}
+.tl-now b{display:inline-block;min-width:3.5cqw;text-align:center;padding:.25em .4em;border-radius:.3em;margin-left:.6em;color:#111}
+.tl-now b.A{background:#f6b56a}.tl-now b.B{background:#7fb0ff}
+.tl-grid{display:grid;grid-template-columns:auto 1fr;gap:1.4cqw 2cqw;align-items:center;margin-top:auto}
+.tl-grid i{font:700 1.9cqw/1 var(--f-mono);font-style:normal;letter-spacing:.08em;color:#8792a8}
+.tracks{grid-column:2;grid-row:1 / span 2;position:relative;display:grid;gap:1.4cqw}
+.trk{position:relative;height:5.5cqw;background:#0b0f18;border-radius:.6cqw}
+.trk b{position:absolute;top:0;bottom:0;display:grid;place-items:center;font:700 2.2cqw/1 var(--f-mono);color:#111;border-radius:.6cqw}
+.trk b.A{background:#f6b56a}.trk b.B{background:#7fb0ff}
+.trk.au b{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.25) 0 2px,transparent 2px 5px)}
+.ph{position:absolute;top:-1cqw;bottom:-1cqw;width:2px;background:#fff;left:0;box-shadow:0 0 6px #fff}
+
+/* looks: before/after */
+.ov{position:absolute;inset:0;pointer-events:none}
+.after{clip-path:inset(0 0 0 72%);animation:baClip 6s ease-in-out infinite}
+@keyframes baClip{0%,100%{clip-path:inset(0 0 0 72%)}50%{clip-path:inset(0 0 0 28%)}}
+.divider{position:absolute;top:0;bottom:0;width:2px;background:#fff;left:72%;z-index:4;box-shadow:0 0 6px rgba(0,0,0,.6);animation:baLine 6s ease-in-out infinite}
+@keyframes baLine{0%,100%{left:72%}50%{left:28%}}
+.g-teal{filter:saturate(1.35) contrast(1.15)}
+.g-teal .ov{background:linear-gradient(180deg,rgba(0,150,175,.75) 0%,rgba(0,120,150,.45) 42%,rgba(255,140,50,.6) 78%);mix-blend-mode:soft-light}
+.g-bleach{filter:saturate(.32) contrast(1.5) brightness(.95)}
+.g-bw{filter:grayscale(1) contrast(1.35) brightness(1.05)}
+.g-film{filter:sepia(.22) saturate(1.15) contrast(.92) brightness(1.03)}
+.g-film .ov{background:rgba(70,40,22,.4);mix-blend-mode:screen}
+.g-fade{filter:contrast(.75) brightness(1.08) saturate(.7) sepia(.28)}
+.g-fade .ov{background:rgba(80,68,56,.5);mix-blend-mode:lighten}
+.g-night{filter:brightness(.55) saturate(.4) contrast(1.15)}
+.g-night .ov{background:#1d3f8f;mix-blend-mode:multiply;opacity:.8}
+.g-log{filter:saturate(.45) contrast(.62) brightness(1.18)}
+.cast .ov{background:#2f6bff;mix-blend-mode:soft-light;opacity:.95}
+.cast{filter:saturate(.85) brightness(.95)}
+
+/* lens & camera toggles */
+.grain{position:absolute;inset:-50%;opacity:0;transition:opacity .3s;mix-blend-mode:overlay;animation:grainMove .4s steps(4) infinite;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+@keyframes grainMove{25%{transform:translate(-5%,3%)}50%{transform:translate(4%,-4%)}75%{transform:translate(-2%,5%)}}
+.on .grain{opacity:1}
+.vig{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.88) 100%);opacity:0;transition:opacity .6s}
+.on .vig{opacity:1}
+.bloom{filter:blur(10px) brightness(1.7) saturate(1.3);mix-blend-mode:screen;opacity:0;transition:opacity .6s}
+.on .bloom{opacity:.8}
+.flare{position:absolute;inset:0;opacity:0;transition:opacity .5s;z-index:3}
+.on .flare{opacity:1}
+.fl{position:absolute;border-radius:50%;transform:translate(-50%,-50%);mix-blend-mode:screen}
+.fl.core{left:69%;top:46.4%;width:36cqw;aspect-ratio:1;background:radial-gradient(circle,rgba(255,255,240,1) 0,rgba(255,220,150,.6) 12%,rgba(255,170,90,.15) 35%,transparent 60%)}
+.fl.streak{left:69%;top:46.4%;width:120cqw;height:.7cqw;border-radius:0;background:linear-gradient(90deg,transparent,rgba(255,230,180,.85),transparent)}
+.fl.g1{left:42%;top:51.4%;width:7cqw;aspect-ratio:1;background:radial-gradient(circle,rgba(120,255,200,.0) 40%,rgba(120,255,200,.35) 70%,transparent 72%)}
+.fl.g2{left:33%;top:53.2%;width:4cqw;aspect-ratio:1;background:rgba(255,140,220,.35)}
+.fl.g3{left:22%;top:55.5%;width:11cqw;aspect-ratio:1;background:radial-gradient(circle,rgba(150,180,255,.25),transparent 70%)}
+.lamp{position:absolute;left:30%;top:58%;width:1.6cqw;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 2cqw 1cqw rgba(170,210,255,.9);transform:translate(-50%,-50%);z-index:3}
+.lamp.b{left:74%;top:66%}
+.streak{position:absolute;left:50%;width:140%;height:.9cqw;transform:translate(-50%,-50%);background:linear-gradient(90deg,transparent,rgba(90,160,255,.9) 45%,#e8f3ff 50%,rgba(90,160,255,.9) 55%,transparent);opacity:0;transition:opacity .5s;z-index:3;mix-blend-mode:screen}
+.on .streak{opacity:1}
+.bars::before,.bars::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;z-index:5;transition:height .6s ease}
+.bars::before{top:0}.bars::after{bottom:0}
+.on .bars::before,.on .bars::after{height:12.8%}
+.on .cab .sun,.on .cab .walker,.on .cab .hills{filter:drop-shadow(5px 0 0 rgba(255,0,70,.75)) drop-shadow(-5px 0 0 rgba(0,210,255,.75))}
+.on .bok{filter:blur(7px);transform:scale(1.15)}
+.on .mb .carb{filter:blur(3px);transform:scaleX(2)}
+.mb .car{animation-duration:1.4s}
+.on .shk{animation:hand .55s ease-in-out infinite}
+.shk{transform:scale(1.06)}
+@keyframes hand{0%,100%{transform:scale(1.06) translate(0,0) rotate(0)}20%{transform:scale(1.06) translate(.7%,-.5%) rotate(.25deg)}40%{transform:scale(1.06) translate(-.6%,.5%) rotate(-.2deg)}60%{transform:scale(1.06) translate(.5%,.4%)}80%{transform:scale(1.06) translate(-.4%,-.5%) rotate(.12deg)}}
+.win{position:absolute;left:50%;top:50%;width:100%;height:100%;transform:translate(-50%,-50%);box-shadow:0 0 0 100cqw rgba(0,0,0,.92);outline:1px solid rgba(255,255,255,.6);transition:width .8s cubic-bezier(.6,0,.2,1),height .8s cubic-bezier(.6,0,.2,1);z-index:3}
+
+/* time */
+.tlapse .cloud{animation-duration:2.4s!important}
+.tlapse .sun{animation:sunset 4.2s ease-in both}
+@keyframes sunset{to{transform:translateY(190%)}}
+.tlapse .walker{animation-duration:1.6s}
+.night{position:absolute;inset:0;background:#0b1430;mix-blend-mode:multiply;opacity:0}
+.tlapse .night{animation:nightfall 4.2s ease-in both}
+@keyframes nightfall{to{opacity:.88}}
+.frz .walker,.frz .walker svg,.frz .cloud{animation-play-state:paused}
+.frz .clip{filter:saturate(.3) contrast(1.15);transform:scale(1.1);transition:transform 2.4s ease-out,filter .2s}
+.frz-txt{position:absolute;left:6%;bottom:9%;z-index:5;font:800 4.2cqw/1 Montserrat,sans-serif;color:#fff;text-shadow:0 .3cqw 1cqw rgba(0,0,0,.8);opacity:0}
+.frz .frz-txt{animation:fade .4s .6s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.kb{animation:kb 6s ease-in-out both}
+.kb .walker{left:30%}
+@keyframes kb{from{transform:scale(1) translate(0,0)}to{transform:scale(1.32) translate(-7%,3%)}}
+.fr{position:absolute;inset:0;background:#141925;display:flex;flex-direction:column;justify-content:center;gap:7%;padding:0 6%;box-sizing:border-box}
+.lane{position:relative;height:15%;border-bottom:1px solid #2c3449}
+.lane span{position:absolute;left:0;top:-10%;font:700 2.2cqw/1 var(--f-mono);color:#aeb8cb}
+.dot{position:absolute;bottom:12%;left:14%;width:6cqw;aspect-ratio:1;border-radius:50%;transform:translateX(-50%);background:radial-gradient(circle at 35% 30%,#ffd27a,#e0662b 60%,#7a2a10);animation:lane 2s infinite alternate}
+@keyframes lane{from{left:16%}to{left:92%}}
+
+/* retro */
+.vhs{filter:saturate(1.6) contrast(1.12) blur(.7px);animation:vhsJit 2.6s steps(1) infinite}
+.vhs .walker,.vhs .sun{filter:drop-shadow(3px 0 0 rgba(255,0,200,.7)) drop-shadow(-3px 0 0 rgba(0,255,255,.6))}
+@keyframes vhsJit{0%{transform:none}48%{transform:translateX(.6%)}50%{transform:translateX(-.4%) skewX(-1deg)}52%{transform:none}}
+.scan{position:absolute;inset:0;z-index:4;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.track{position:absolute;left:0;right:0;height:9%;z-index:4;background:linear-gradient(transparent,rgba(255,255,255,.4),transparent);mix-blend-mode:screen;filter:blur(1px);animation:track 4s linear infinite}
+@keyframes track{from{top:-12%}to{top:110%}}
+.osd{position:absolute;z-index:6;font:400 4cqw/1.05 VT323,monospace;color:#fff;text-shadow:2px 0 #f0f,-2px 0 #0ff}
+.osd.l{top:6%;left:5%}.osd.r{bottom:6%;right:5%;text-align:right}
+.m8{filter:sepia(.5) saturate(1.25) contrast(1.12) brightness(1.04);animation:weave .3s steps(2) infinite}
+@keyframes weave{50%{transform:translate(.35%,-.3%)}}
+.gate{position:absolute;inset:3% 2.5%;border-radius:9%/14%;box-shadow:0 0 0 60cqw #0b0806,inset 0 0 6cqw rgba(0,0,0,.75);z-index:4;animation:flick .14s steps(2) infinite}
+@keyframes flick{50%{background:rgba(255,240,200,.06)}}
+.dust{position:absolute;inset:0;z-index:5}
+.dust i{position:absolute;background:#120c08;border-radius:50%}
+.dust i.h{border-radius:0;width:.25cqw!important;background:rgba(255,245,220,.55)}
+.burn{position:absolute;right:-30%;bottom:-40%;width:90%;aspect-ratio:1;border-radius:50%;z-index:4;mix-blend-mode:screen;opacity:0;
+  background:radial-gradient(circle,#fff 0,#ffe7a0 20%,#ff8a1e 42%,rgba(200,30,10,.7) 60%,transparent 72%);filter:blur(6px)}
+.burning .burn{animation:burn 2.3s ease-in-out both}
+@keyframes burn{0%{opacity:0;transform:scale(.2)}35%{opacity:1;transform:scale(1)}55%{opacity:1;transform:scale(2.3)}100%{opacity:0;transform:scale(2.7)}}
+
+@media (prefers-reduced-motion: reduce){.eyebrow::before{animation:none}.frame *,.frame *::before,.frame *::after{animation-iteration-count:1!important}}
+/* library link bar: the same row of links sits at the top of every page in the Film Library */
+.lib{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding-top:16px;font:600 13px/1 var(--f-body)}
+.lib a,.lib span{padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);text-decoration:none}
+.lib a:hover,.lib a:focus-visible{color:var(--fg);border-color:var(--accent);outline:none}
+.lib a.home{color:var(--accent);font-weight:700}
+.lib span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <nav class="lib" aria-label="Film Library pages">
+    <a class="home" href="index.html">← Film Library</a>
+    <a href="shots.html">1 Shots</a>
+    <a href="lighting.html">2 Light</a>
+    <span aria-current="page">3 Effects</span>
+    <a href="captions.html">4 Words</a>
+  </nav>
+  <header class="top">
+    <div class="eyebrow">Playing live · 41 effects</div>
+    <h1>Effects Library</h1>
+    <p class="lede">You don't need to know what anything is called. Every little video below shows one effect. Find the one you like, press Copy, and paste it to Claude. It will know what to do.</p>
+    <div class="recipe">
+      <h2>How to use this page</h2>
+      <ul class="parts">
+        <li><b>1</b>Watch the little videos</li>
+        <li><b>2</b>Find one you like</li>
+        <li><b>3</b>Press Copy and paste it to Claude</li>
+      </ul>
+      <p>Want more than one? Press <b>Save to my list</b> on a few, then copy your whole list from the bar at the bottom.</p>
+    </div>
+  </header>
+
+  <nav class="cats" aria-label="Categories">
+    <a href="#transitions">Transitions<span>13</span></a>
+    <a href="#looks">Color looks<span>8</span></a>
+    <a href="#lens">Lens and camera<span>10</span></a>
+    <a href="#time">Speed and time<span>7</span></a>
+    <a href="#retro">Retro textures<span>3</span></a>
+    <a href="#words">Words to know<span>14</span></a>
+  </nav>
+
+  <main id="sections"></main>
+
+  <section class="cat" id="words">
+    <h2>Words to know</h2>
+    <p>Words you'll hear when people talk about video, in plain talk.</p>
+    <dl class="gloss">
+      <div><dt>Clip</dt><dd>One piece of video. A finished video is a row of clips, one after another.</dd></div>
+      <div><dt>Cut</dt><dd>The spot where one clip stops and the next one starts.</dd></div>
+      <div><dt>Transition</dt><dd>What you see at a cut. Most of the time it's nothing fancy. Save the fancy ones for special moments.</dd></div>
+      <div><dt>Color correction</dt><dd>Fixing the video so it looks normal. Not too dark, not too blue, not too orange.</dd></div>
+      <div><dt>Color grading</dt><dd>Changing the colors on purpose to give the video a mood. You do this after fixing it.</dd></div>
+      <div><dt>LOG footage</dt><dd>Video that looks grey and washed out on purpose. Cameras do this so you have more room to change the colors later.</dd></div>
+      <div><dt>LUT</dt><dd>A color look saved as a file. It works like a filter you can use again and again.</dd></div>
+      <div><dt>Overlay</dt><dd>A second video laid on top of yours, like dust, grain or a burst of light.</dd></div>
+      <div><dt>Blend mode</dt><dd>How the top video mixes with the one under it. "Screen" only makes things brighter. "Multiply" only makes things darker.</dd></div>
+      <div><dt>Frame rate <small>fps</small></dt><dd>How many pictures show each second. 24 looks like a movie. 60 looks very smooth, like sports or video games.</dd></div>
+      <div><dt>Shutter speed</dt><dd>How long the camera looks at each picture. Slower gives a little blur on fast things, which looks natural.</dd></div>
+      <div><dt>Aspect ratio</dt><dd>The shape of the picture. Wide for YouTube, tall for phones, extra wide for the movie look.</dd></div>
+      <div><dt>Render <small>export</small></dt><dd>Turning your project into one finished video file you can share.</dd></div>
+      <div><dt>ffmpeg, HyperFrames, Remotion</dt><dd>Free tools Claude Code uses to make your video. You don't have to learn them. Claude runs them for you.</dd></div>
+    </dl>
+  </section>
+  <footer class="foot">Made by <a target="_blank" rel="noopener" href="https://x.com/AdamDesgns">@AdamDesgns</a>. Free to use and share.</footer>
+</div>
+
+<div class="tray" id="tray" hidden>
+  <div class="tray-in">
+    <div class="tray-sum" id="traySum"></div>
+    <div class="btns">
+      <button type="button" id="trayShow">Show my list</button>
+      <button type="button" id="trayCopy" class="pri">Copy my list</button>
+      <button type="button" id="trayClear">Clear</button>
+    </div>
+    <div class="tray-out" id="trayOut" hidden><textarea id="trayText" readonly aria-label="Combined effects request"></textarea></div>
+  </div>
+</div>
+
+<script>
+(function(){
+const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const later=(st,ms,fn)=>{st._t.push(setTimeout(fn,ms));};
+function raf(st,fn){const loop=t=>{if(fn(t)!==false)st._raf=requestAnimationFrame(loop);};st._raf=requestAnimationFrame(loop);}
+function chip(st,txt,cls){const c=$('span','chip'+(cls?' '+cls:''),txt);st.appendChild(c);return c;}
+
+/* ---------- scene builders ---------- */
+const WALK='<svg viewBox="0 0 10 24" aria-hidden="true"><circle cx="5" cy="3" r="2.6"/><path d="M2 8 Q5 6 8 8 L7.6 16 L8.2 24 H6.2 L5 17.5 L3.8 24 H1.8 L2.4 16Z"/></svg>';
+const A=()=>'<div class="sA"><div class="sun"></div><div class="cloud c1"></div><div class="cloud c2"></div><svg class="hills" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60 Q28 47 58 57 T118 51 T160 55 V90 H0Z" fill="#46304f"/><path d="M0 71 Q40 60 82 69 T160 65 V90 H0Z" fill="#24192f"/></svg><div class="walker">'+WALK+'</div></div>';
+const CITY=(()=>{let r='',w='',x=0,s=7;const rnd=()=>(s=(s*9301+49297)%233280)/233280;while(x<160){const bw=8+rnd()*14,bh=22+rnd()*44;r+='<rect x="'+x.toFixed(1)+'" y="'+(90-bh).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+bh.toFixed(1)+'"/>';for(let wy=90-bh+3;wy<84;wy+=5)for(let wx=x+2;wx<x+bw-2;wx+=4)if(rnd()>.58)w+='<rect x="'+wx.toFixed(1)+'" y="'+wy.toFixed(1)+'" width="1.6" height="2.2"/>';x+=bw+1;}return '<svg class="city" viewBox="0 0 160 90" preserveAspectRatio="none" aria-hidden="true"><g fill="#0a0d1a">'+r+'</g><g fill="#ffcf73" opacity=".85">'+w+'</g></svg>';})();
+const B=(extra)=>'<div class="sB"><div class="moon"></div>'+CITY+'<div class="car"><div class="carb"></div></div>'+(extra||'')+'</div>';
+const BOK=(()=>{let o='',s=3;const rnd=()=>(s=(s*9301+49297)%233280)/233280;const cols=['255,190,110','255,120,90','120,180,255','255,230,160','190,140,255'];for(let i=0;i<16;i++){const c=cols[i%cols.length],sz=(2+rnd()*4).toFixed(1);o+='<i style="left:'+(4+rnd()*92).toFixed(1)+'%;top:'+(8+rnd()*70).toFixed(1)+'%;width:'+sz+'cqw;height:'+sz+'cqw;background:radial-gradient(circle,rgba('+c+',.95),rgba('+c+',.55) 60%,rgba('+c+',0) 72%)"></i>';}return o;})();
+const P=()=>'<div class="sP"><div class="bok">'+BOK+'</div><svg class="bust" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="50" cy="44" r="15"/><path d="M16 100 C18 72 34 62 50 62 C66 62 82 72 84 100Z"/></svg></div>';
+const BALL=(cls)=>'<div class="sBall"><div class="floor"></div><div class="ball '+(cls||'')+'"></div></div>';
+
+/* ---------- reusable demo patterns ---------- */
+function trans(st,name,dur,o){o=o||{};st.innerHTML='<div class="clip ca">'+(o.a||A())+'</div><div class="clip cb">'+(o.b||B())+'</div>'+(o.extra||'');st.classList.add('t-'+name);const c=chip(st,'CLIP A');later(st,1500,()=>st.classList.add('go'));later(st,1500+dur*(o.mid==null?.5:o.mid),()=>{c.textContent='CLIP B';});return 1500+dur+1800;}
+function look(st,g){st.innerHTML='<div class="clip">'+A()+'</div><div class="clip after '+g+'">'+A()+'<div class="ov"></div></div><div class="divider"></div>';chip(st,'BEFORE','bl');chip(st,'AFTER','br');return 12000;}
+function toggle(st,html,off,on,ms){ms=ms||2000;st.innerHTML=html;const c=chip(st,off);later(st,ms,()=>{st.classList.add('on');c.textContent=on;});return ms*2.6;}
+
+const CATS=[
+ {id:'transitions',name:'Transitions',blurb:'What happens between two clips. Most of the time a plain cut is all you need. The fancy ones are for special moments.'},
+ {id:'looks',name:'Color looks',blurb:'The same video with different colors. The white line slides back and forth so you can see before and after.'},
+ {id:'lens',name:'Lens and camera',blurb:'Things a real camera does to the picture. Each little video shows the effect off, then on.'},
+ {id:'time',name:'Speed and time',blurb:'Changing how fast time moves on screen.'},
+ {id:'retro',name:'Retro textures',blurb:'Make new footage look like it came off an old tape or film reel.'}
+];
+
+const D=[
+/* ---------- TRANSITIONS ---------- */
+{cat:'transitions',name:'Hard cut',aka:'Straight cut, cut',
+ what:'One clip ends and the next starts instantly. No effect at all. This is most of every movie ever made.',
+ seen:'Everything',tool:'Trims and joins with ffmpeg. Choosing where to cut is the skill.',
+ ask:'Join these clips with plain hard cuts, no transitions. Cut on movement or right after a line of dialogue ends.',
+ run:st=>trans(st,'cut',0)},
+{cat:'transitions',name:'Jump cut',aka:'Time skip',
+ what:'Same shot, but a bit of time gets skipped. The person seems to teleport. It makes videos of someone talking feel fast.',
+ seen:'YouTube vlogs, talking-head videos, Breathless',tool:'Cuts out pauses with ffmpeg. Claude can find the silences automatically.',
+ ask:'Remove every pause longer than 0.4 seconds from my talking-head clip as jump cuts, and keep a few frames before each word so nothing gets clipped.',
+ run(st){st.innerHTML='<div class="clip jump">'+A()+'</div>';const c=chip(st,'JUMP CUT');const w=st.querySelector('.walker');w.style.left='14%';[36,58,80].forEach((x,i)=>later(st,800+i*800,()=>{w.style.left=x+'%';}));return 800+3*800+600;}},
+{cat:'transitions',name:'Match cut',aka:'Graphic match, shape match',
+ what:'Jump to a new scene where something has the same shape in the same spot. Here the sun turns into the moon.',
+ seen:'2001: A Space Odyssey (bone to satellite), Lawrence of Arabia (match to sun)',tool:'A plain cut. The work is lining up the two shots, which Claude can do with crop and position.',
+ ask:'Match cut from the sun in clip 1 to the moon in clip 2: scale and position clip 2 so the moon sits exactly where the sun was, then hard cut.',
+ run:st=>trans(st,'match',0,{extra:'<div class="ring"></div>'})},
+{cat:'transitions',name:'Smash cut',aka:'Shock cut',
+ what:'A sudden jump from a quiet moment straight into something loud. The surprise is the point.',
+ seen:'Comedy timing, horror, trailers',tool:'A hard cut plus a sound hit. Claude can add the flash and shake with HyperFrames.',
+ ask:'Smash cut from the calm sunset clip straight into the loud city clip, with a 2-frame white flash and a short camera shake on the cut.',
+ run:st=>trans(st,'smash',0,{b:B('<div class="alarm"></div>'),extra:'<div class="flash"></div>'})},
+{cat:'transitions',name:'J-cut and L-cut',aka:'Split edit, audio lead, audio lag',
+ what:'The sound and the picture change at different times. J-cut: you hear the next scene before you see it. L-cut: you still hear the old scene after the picture changes.',
+ seen:'Every interview and documentary, most dialogue scenes',tool:'Offsets the audio against the video with ffmpeg, or in your editor’s timeline.',
+ ask:'Make the cut between clip 1 and clip 2 a J-cut: start clip 2’s audio 1 second before its picture appears, under the end of clip 1.',
+ run(st){const J=st._j=!st._j,vc=J?.55:.45,ac=J?.4:.6;st.innerHTML='<div class="tl"><div class="tl-h">'+(J?'J-CUT':'L-CUT')+'<span>'+(J?'You hear clip B before you see it':'You keep hearing clip A after clip B appears')+'</span></div><div class="tl-now"><span>SEE<b class="see A">A</b></span><span>HEAR<b class="hear A">A</b></span></div><div class="tl-grid"><i>VIDEO</i><i>AUDIO</i><div class="tracks"><div class="trk"><b class="A" style="left:0;width:'+vc*100+'%">A</b><b class="B" style="left:'+vc*100+'%;right:0">B</b></div><div class="trk au"><b class="A" style="left:0;width:'+ac*100+'%">A</b><b class="B" style="left:'+ac*100+'%;right:0">B</b></div><div class="ph"></div></div></div></div>';const ph=st.querySelector('.ph'),se=st.querySelector('.see'),he=st.querySelector('.hear');let t0=null;raf(st,t=>{if(t0===null)t0=t;const p=Math.min(1,(t-t0)/3800);ph.style.left=p*100+'%';const s=p<vc?'A':'B',h=p<ac?'A':'B';se.textContent=s;se.className='see '+s;he.textContent=h;he.className='hear '+h;return p<1;});return 4800;}},
+{cat:'transitions',name:'Crossfade',aka:'Dissolve, cross dissolve, mix',
+ what:'One clip slowly melts into the next. Soft and calm. It often means time has passed.',
+ seen:'Montages, weddings, documentaries',tool:'ffmpeg <code>xfade=transition=fade</code>',
+ ask:'Add a 1-second crossfade between clip 1 and clip 2.',
+ run:st=>trans(st,'cross',1000)},
+{cat:'transitions',name:'Dip to black',aka:'Fade through black, dip to white, fade out / fade in',
+ what:'The picture fades to black, then the next clip fades up. Feels like a chapter ending. Dip to white feels like a flash or a memory.',
+ seen:'Scene endings, trailers, emotional beats',tool:'ffmpeg <code>xfade=transition=fadeblack</code> (or <code>fadewhite</code>)',
+ ask:'Dip to black between clip 1 and clip 2: 0.6 seconds down, a few frames of black, 0.6 seconds up.',
+ run:st=>trans(st,'dip',1600,{extra:'<div class="blk"></div>'})},
+{cat:'transitions',name:'Whip pan',aka:'Swish pan, whip transition',
+ what:'The camera seems to whip sideways so fast it blurs, and lands on the next scene.',
+ seen:'Action comedies, travel reels, music videos',tool:'HyperFrames or Remotion (slide plus motion blur). Best if you also film a real whip at the end and start of each clip.',
+ ask:'Whip-pan transition between clip 2 and clip 3, 0.4 seconds, heavy horizontal motion blur, clip 3 enters from the right.',
+ run:st=>trans(st,'whip',720,{mid:.55})},
+{cat:'transitions',name:'Zoom transition',aka:'Zoom-through, punch-in transition',
+ what:'Zoom hard into the first clip, then land zoomed into the next and settle back. Fast and energetic.',
+ seen:'Travel reels, YouTube edits, hype videos',tool:'ffmpeg <code>xfade=transition=zoomin</code>, or HyperFrames for the blurred version.',
+ ask:'Zoom-through transition between every clip: 0.4 seconds, zoom in to about 300% with motion blur, next clip starts zoomed in and settles to 100%.',
+ run:st=>trans(st,'zoom',850,{mid:.5})},
+{cat:'transitions',name:'Wipe',aka:'Linear wipe, slide wipe',
+ what:'A line sweeps across the screen, revealing the next clip behind it.',
+ seen:'Star Wars, retro TV, playful edits',tool:'ffmpeg <code>xfade=transition=wipeleft</code>',
+ ask:'Left-to-right wipe from clip 1 to clip 2, 0.8 seconds, hard edge.',
+ run:st=>trans(st,'wipe',800)},
+{cat:'transitions',name:'Iris',aka:'Circle wipe, iris in / iris out',
+ what:'The next clip opens from a growing circle in the middle. Very old-Hollywood and cartoon.',
+ seen:'Silent films, cartoons, retro comedy',tool:'ffmpeg <code>xfade=transition=circleopen</code>',
+ ask:'Iris transition into clip 2: a circle opens from the center over 0.9 seconds.',
+ run:st=>trans(st,'iris',900)},
+{cat:'transitions',name:'Glitch transition',aka:'Digital glitch, data glitch',
+ what:'The picture tears, flips colors and jitters for a split second, then snaps to the next clip.',
+ seen:'Tech promos, gaming, electronic music',tool:'HyperFrames or Remotion. ffmpeg has a rough version with <code>xfade=transition=pixelize</code>.',
+ ask:'Glitch transition between clip 1 and clip 2: about 0.5 seconds of RGB split, horizontal slice tearing and color inversion flashes.',
+ run:st=>trans(st,'glitch',900,{mid:.5})},
+{cat:'transitions',name:'Light leak',aka:'Flash transition, film light leak',
+ what:'A warm burst of orange light washes over the screen and hides the cut. It feels dreamy, like an old memory.',
+ seen:'Weddings, travel films, indie music videos',tool:'A light-leak overlay clip blended with screen mode in ffmpeg (<code>blend=all_mode=screen</code>).',
+ ask:'Cover the cut between clip 1 and clip 2 with a warm orange light leak, about 1.4 seconds, screen blend, peak brightness right on the cut.',
+ run:st=>trans(st,'leak',1400,{extra:'<div class="leak"></div>'})},
+
+/* ---------- LOOKS ---------- */
+{cat:'looks',name:'White balance fix',aka:'Color correction, neutralizing a cast',
+ what:'The video came out too blue or too orange. This fixes it so white things look white again. Do this first, before any fancy look.',
+ seen:'Every properly finished video',tool:'ffmpeg <code>colortemperature</code> or <code>colorbalance</code>',
+ ask:'Color-correct this clip first: remove the blue cast so whites look neutral, then keep it natural. No creative look yet.',
+ run(st){st.innerHTML='<div class="clip cast">'+A()+'<div class="ov"></div></div><div class="clip after">'+A()+'</div><div class="divider"></div>';chip(st,'TOO BLUE','bl');chip(st,'CORRECTED','br');return 12000;}},
+{cat:'looks',name:'Teal and orange',aka:'Blockbuster grade, complementary grade',
+ what:'Dark parts turn blue-green and skin turns warm orange. The two colors make each other stand out. The classic action-movie look.',
+ seen:'Transformers, Mad Max: Fury Road, most blockbusters',tool:'ffmpeg <code>colorbalance</code>, or a teal-orange LUT with <code>lut3d</code>.',
+ ask:'Grade this in a teal and orange look: teal in the shadows, warm orange in the highlights and skin, medium strength, don’t push skin too red.',
+ run:st=>look(st,'g-teal')},
+{cat:'looks',name:'Bleach bypass',aka:'Silver retention, desaturated high-contrast',
+ what:'Most of the color is taken out, and darks and lights are pushed hard. It looks rough and tough, like a war movie.',
+ seen:'Saving Private Ryan, Se7en, war and crime films',tool:'ffmpeg <code>eq=saturation=0.35:contrast=1.5</code>',
+ ask:'Bleach bypass look: saturation down to about 35%, strong contrast, slightly darker, gritty.',
+ run:st=>look(st,'g-bleach')},
+{cat:'looks',name:'Black and white',aka:'Monochrome, B&W',
+ what:'All color removed. Good black and white has strong contrast so it doesn’t look grey and flat.',
+ seen:'Schindler’s List, the black-and-white scenes in Oppenheimer, music videos',tool:'ffmpeg <code>hue=s=0</code> plus <code>eq=contrast=1.3</code>',
+ ask:'Convert to black and white with strong contrast: deep blacks, bright highlights, no grey mush.',
+ run:st=>look(st,'g-bw')},
+{cat:'looks',name:'Warm film look',aka:'Film emulation, Kodak look, filmic grade',
+ what:'Warm colors and soft darks. It makes phone or camera video feel like an old-school movie.',
+ seen:'Indie films, A24-style films, lifestyle brands',tool:'ffmpeg <code>lut3d</code> with a film LUT, plus <code>noise</code> for grain.',
+ ask:'Give this a warm film look: warm tint, softer contrast, lifted blacks, light film grain on top.',
+ run:st=>look(st,'g-film')},
+{cat:'looks',name:'Faded vintage',aka:'Matte look, lifted blacks, washed-out',
+ what:'Darks turn grey and colors get pale and a little yellow. It looks like an old photo that’s been in the sun.',
+ seen:'Instagram era, nostalgia edits, flashbacks',tool:'ffmpeg <code>curves=preset=vintage</code>',
+ ask:'Faded vintage look: lift the blacks to a matte grey, mute the colors, slight yellow tint.',
+ run:st=>look(st,'g-fade')},
+{cat:'looks',name:'Day for night',aka:'Fake night, American night',
+ what:'Footage shot in daylight, darkened and turned blue so it looks like night. An old Hollywood trick.',
+ seen:'Classic westerns, Mad Max: Fury Road night scenes',tool:'ffmpeg <code>eq</code> to darken plus <code>colorbalance</code> toward blue.',
+ ask:'Make this daytime clip look like night: darken about 50%, desaturate, push everything toward blue, keep the brightest spot as a moon.',
+ run:st=>look(st,'g-night')},
+{cat:'looks',name:'LUT',aka:'Look-up table, .cube file, preset look',
+ what:'A color look saved as a file, like a filter. Load one and the whole video changes in one step. Here you see plain grey video, then three different LUTs.',
+ seen:'Every color grade that has to match across many clips',tool:'ffmpeg <code>lut3d=file.cube</code>',
+ ask:'Apply this .cube LUT to every clip at 80% strength, and correct white balance first so the LUT looks the same on all of them.',
+ run(st){st.innerHTML='<div class="clip g-log">'+A()+'<div class="ov"></div></div>';const cl=st.firstElementChild,c=chip(st,'LOG: flat, no LUT');[['g-film','LUT: warm film'],['g-teal','LUT: teal and orange'],['g-bw','LUT: black and white']].forEach((l,i)=>later(st,1700*(i+1),()=>{cl.className='clip '+l[0];c.textContent=l[1];}));return 1700*4+200;}},
+
+/* ---------- LENS & CAMERA ---------- */
+{cat:'lens',name:'Film grain',aka:'Grain, noise texture',
+ what:'Fine moving specks over the picture, like real film. Makes digital video feel less plastic.',
+ seen:'Many modern films add it on purpose',tool:'ffmpeg <code>noise=alls=20:allf=t</code>, or a grain overlay clip.',
+ ask:'Add subtle moving film grain over the whole video, enough to notice on a big screen, not enough to look dirty.',
+ run:st=>toggle(st,A()+'<div class="grain"></div>','GRAIN OFF','GRAIN ON')},
+{cat:'lens',name:'Vignette',aka:'Edge darkening, falloff',
+ what:'The edges and corners get darker, pulling your eye to the middle.',
+ seen:'Almost every cinematic grade, subtly',tool:'ffmpeg <code>vignette</code>',
+ ask:'Add a soft vignette: darken the corners about 30%, smooth falloff, nothing obvious.',
+ run:st=>toggle(st,A()+'<div class="vig"></div>','VIGNETTE OFF','VIGNETTE ON')},
+{cat:'lens',name:'Bloom and halation',aka:'Glow, diffusion, Pro-Mist look',
+ what:'Bright parts of the picture glow and spill light around them. Dreamy and soft. Halation is the reddish glow real film gets.',
+ seen:'Dreams, romance, music videos, film-emulation grades',tool:'A blurred, brightened copy layered with screen blend, in ffmpeg or HyperFrames.',
+ ask:'Add bloom: blur a brightened copy of the highlights and blend it back with screen at about 40%, warm-red tint on the glow for a halation feel.',
+ run:st=>toggle(st,'<div class="clip">'+A()+'</div><div class="clip bloom">'+A()+'</div>','BLOOM OFF','BLOOM ON')},
+{cat:'lens',name:'Lens flare',aka:'Sun flare, flare ghosts',
+ what:'A bright light hitting the lens makes a glow, a streak, and little colored circles across the frame.',
+ seen:'J.J. Abrams films, sunset shots, sci-fi',tool:'A flare overlay clip with screen blend, or drawn in HyperFrames.',
+ ask:'Add a warm lens flare coming from the sun: soft glow, thin horizontal streak, a few faint colored ghost circles across the frame.',
+ run:st=>toggle(st,A()+'<div class="flare"><div class="fl core"></div><div class="fl streak"></div><div class="fl g1"></div><div class="fl g2"></div><div class="fl g3"></div></div>','FLARE OFF','FLARE ON')},
+{cat:'lens',name:'Anamorphic look',aka:'Anamorphic flare, widescreen cinema look',
+ what:'Long thin blue streaks across bright lights, plus the extra-wide frame. What people usually mean by "it looks like a movie".',
+ seen:'Star Trek (2009), La La Land, car commercials',tool:'Crop to 2.39:1 with ffmpeg, then streak overlays in HyperFrames.',
+ ask:'Anamorphic look: crop to 2.39:1 with black bars, and add thin horizontal blue lens streaks across the brightest lights.',
+ run:st=>toggle(st,'<div class="clip bars">'+B('<div class="lamp"></div><div class="lamp b"></div><div class="streak" style="top:58%"></div><div class="streak" style="top:66%"></div>')+'</div>','REGULAR LENS','ANAMORPHIC')},
+{cat:'lens',name:'Chromatic aberration',aka:'Color fringing, RGB split',
+ what:'Red and blue edges appear around shapes, like a cheap or vintage lens. A little looks old-school. A lot looks broken on purpose.',
+ seen:'Music videos, sci-fi interfaces, retro looks',tool:'ffmpeg <code>rgbashift</code> or <code>chromashift</code>',
+ ask:'Add slight chromatic aberration: shift red about 3 pixels left and blue 3 pixels right, stronger near the edges of the frame.',
+ run:st=>toggle(st,'<div class="clip cab">'+A()+'</div>','CLEAN LENS','COLOR FRINGING')},
+{cat:'lens',name:'Shallow depth of field',aka:'Bokeh, blurry background, f-stop',
+ what:'Only the person is sharp. The background goes soft and blurry and the lights turn into round blobs.',
+ seen:'Interviews, portraits, every "cinematic" phone mode',tool:'Mostly done in camera with a wide aperture. Faking it later needs a mask around the subject.',
+ ask:'Blur the background behind me to look like f/1.8: keep me sharp, background lights become soft round bokeh. Use a subject mask.',
+ run:st=>toggle(st,P(),'f/16: EVERYTHING SHARP','f/1.8: BACKGROUND MELTS',2200)},
+{cat:'lens',name:'Motion blur',aka:'Shutter blur, 180-degree shutter',
+ what:'Fast things smear a little, the way your eyes see them. Too little blur makes motion look choppy and jittery.',
+ seen:'Every film. Missing it is why some phone video looks "off"',tool:'Set in camera (shutter about 1/50 at 24 fps). Faked later with ffmpeg <code>tmix</code>.',
+ ask:'Add natural-looking motion blur to the fast-moving parts, like a 180-degree shutter at 24 fps.',
+ run:st=>toggle(st,'<div class="clip mb">'+B()+'</div>','1/1000 SHUTTER: CRISP','1/50 SHUTTER: NATURAL BLUR')},
+{cat:'lens',name:'Camera shake',aka:'Handheld look, shake effect',
+ what:'Small wobbles, like someone is holding the camera. It feels real, like you are right there.',
+ seen:'Bourne films, found footage, documentaries',tool:'HyperFrames or Remotion to add it. ffmpeg <code>deshake</code>, or <code>vidstabdetect</code> plus <code>vidstabtransform</code>, to remove it.',
+ ask:'Add subtle handheld camera shake to this locked-off shot: small random drift and rotation, scaled up 5% so the edges never show.',
+ run:st=>toggle(st,'<div class="clip shk">'+A()+'</div>','TRIPOD','HANDHELD')},
+{cat:'lens',name:'Aspect ratio',aka:'Frame shape, crop, letterbox, pillarbox',
+ what:'The shape of the picture. Changing it changes the whole feel, and decides where your video fits.',
+ seen:'2.39:1 cinema, 16:9 YouTube, 9:16 phones, 1:1 feeds',tool:'ffmpeg <code>crop</code> and <code>pad</code>',
+ ask:'Make a 9:16 vertical version of this 16:9 video for Shorts: crop to keep the subject centered and follow them if they move.',
+ run(st){st.innerHTML=A()+'<div class="win"></div>';const w=st.querySelector('.win'),c=chip(st,'16:9 · YouTube, TV');const S=[['2.39:1 · Cinema widescreen',100,74.4],['4:3 · Old TV, retro',75,100],['9:16 · TikTok, Reels, Shorts',31.6,100],['1:1 · Square feed post',56.25,100],['16:9 · YouTube, TV',100,100]];S.forEach((s,i)=>later(st,1700*(i+1),()=>{w.style.width=s[1]+'%';w.style.height=s[2]+'%';c.textContent=s[0];}));return 1700*6;}},
+
+/* ---------- TIME ---------- */
+{cat:'time',name:'Slow motion',aka:'Slo-mo, overcranking',
+ what:'Time slows down. It only looks smooth if the camera took lots of pictures each second, like 60 or 120.',
+ seen:'Sports, action, emotional moments',tool:'ffmpeg <code>setpts=4*PTS</code>, plus <code>minterpolate</code> to smooth footage shot at normal speed.',
+ ask:'Slow this moment to 20% speed. It was shot at 120 fps, so conform it to 24 fps instead of making up new frames.',
+ run:st=>toggle(st,BALL('bn'),'100% SPEED','25% SPEED: SLOW MOTION',2400)},
+{cat:'time',name:'Speed ramp',aka:'Time ramp, velocity edit',
+ what:'The speed changes inside one shot: fast, then slow for the big moment, then fast again.',
+ seen:'Action scenes, car videos, sports edits, velocity edits',tool:'HyperFrames or Remotion, or split the clip and change each part’s speed with ffmpeg.',
+ ask:'Speed ramp this clip: 400% speed, ease down to 25% for the key moment at 0:03, then ramp back up to 400%.',
+ run(st){st.innerHTML=B();const car=st.querySelector('.car');car.style.animation='none';const c=chip(st,'SPEED 400%');let t0=null,last=null,x=-12;raf(st,t=>{if(t0===null){t0=last=t;}const p=Math.min(1,(t-t0)/4200),dt=t-last;last=t;const s=.06+.94*Math.abs(Math.cos(Math.PI*p));x+=s*dt*.052;car.style.left=x+'%';c.textContent='SPEED '+Math.round(s*400)+'%';return p<1;});return 4600;}},
+{cat:'time',name:'Time-lapse',aka:'Fast motion, undercranking',
+ what:'Hours squished into seconds. Clouds race, the sun drops, day turns to night.',
+ seen:'Nature films, city intros, construction videos',tool:'ffmpeg <code>setpts=0.02*PTS</code>, or <code>framestep</code> to keep one frame out of many.',
+ ask:'Turn this 2-hour clip into a 10-second time-lapse, and smooth it with a little frame blending so it doesn’t flicker.',
+ run(st){st.innerHTML='<div class="clip tlapse">'+A()+'<div class="night"></div></div>';chip(st,'1 HOUR IN 4 SECONDS');return 5200;}},
+{cat:'time',name:'Freeze frame',aka:'Still frame, record-scratch freeze',
+ what:'The action stops on one frame, usually with a narrator line or a name on screen.',
+ seen:'Goodfellas, comedy intros, "yep, that’s me" memes',tool:'ffmpeg <code>tpad=stop_mode=clone</code> to hold a frame.',
+ ask:'Freeze the frame at 0:02 for 2 seconds with a white flash, slight push-in and desaturation, and put my line as text in the bottom left.',
+ run(st){st.innerHTML='<div class="clip">'+A()+'</div><div class="flash"></div><div class="frz-txt">Yep. That’s me.</div>';const c=chip(st,'PLAYING');st.querySelector('.walker').style.animationDelay='-3s';later(st,1500,()=>{st.classList.add('frz');c.textContent='FREEZE FRAME';});return 5200;}},
+{cat:'time',name:'Reverse',aka:'Rewind, backwards playback',
+ what:'The clip plays backwards. Things fall up and water flows the wrong way. Good for magic tricks and rewinds.',
+ seen:'Tenet, music videos, "rewind" moments',tool:'ffmpeg <code>reverse</code> (and <code>areverse</code> for sound)',
+ ask:'Play clip 3 in reverse, with a quick rewind sound effect at the start.',
+ run(st){st.innerHTML=BALL('drop');const c=chip(st,'NORMAL ▶');later(st,2300,()=>{const b=st.querySelector('.ball');b.className='ball rev';c.textContent='REVERSE ◀◀';});return 4600;}},
+{cat:'time',name:'Ken Burns',aka:'Pan and zoom, photo motion',
+ what:'A slow zoom and drift across a still photo so it feels alive. Named after the documentary maker.',
+ seen:'Documentaries, memorial videos, photo slideshows',tool:'ffmpeg <code>zoompan</code>',
+ ask:'Turn these photos into a slideshow with a slow Ken Burns move on each: zoom from 100% to 120% over 6 seconds, drifting toward the faces.',
+ run(st){st.innerHTML='<div class="clip kb">'+A()+'</div>';chip(st,'STILL PHOTO + SLOW ZOOM');return 6600;}},
+{cat:'time',name:'Frame rate',aka:'fps, 24p vs 60p, stop-motion look',
+ what:'Pictures per second. 12 looks like stop-motion, 24 is the film look, 60 is smooth like sports and games.',
+ seen:'24 fps: nearly every movie. 60 fps: sports, gaming. 12 fps: Spider-Verse style animation',tool:'ffmpeg <code>fps=24</code>',
+ ask:'Export at 24 fps for a film feel. For the stop-motion section, drop it to 12 fps but keep the clip the same length.',
+ run(st){st.innerHTML='<div class="fr"><div class="lane"><span>12 FPS · choppy</span><i class="dot" style="animation-timing-function:steps(24)"></i></div><div class="lane"><span>24 FPS · film</span><i class="dot" style="animation-timing-function:steps(48)"></i></div><div class="lane"><span>60 FPS · smooth</span><i class="dot" style="animation-timing-function:steps(120)"></i></div></div>';return 8000;}},
+
+/* ---------- RETRO ---------- */
+{cat:'retro',name:'VHS',aka:'Camcorder look, VHS tape, analog video',
+ what:'Smeary colors, scan lines, a rolling tracking band and the blocky on-screen date. Late-80s and 90s home video.',
+ seen:'V/H/S horror films, nostalgia edits, found footage',tool:'ffmpeg filters (blur, <code>rgbashift</code>, <code>noise</code>) plus an overlay, or HyperFrames for the date text.',
+ ask:'VHS look: slight blur, color bleeding, scan lines, a tracking band rolling down now and then, and "PLAY" plus a 1994 date in the corners in a VCR font.',
+ run(st){st.innerHTML='<div class="clip vhs">'+A()+'</div><div class="scan"></div><div class="track"></div><div class="osd l">PLAY ▶</div><div class="osd r">JAN. 12 1994<br>8:42 PM</div>';return 8000;}},
+{cat:'retro',name:'8mm home movie',aka:'Super 8, film reel look, old home video',
+ what:'Warm faded color, rounded frame corners, flicker, dust and a slight wobble as the film moves through the gate.',
+ seen:'Flashbacks, wedding films, family memories',tool:'ffmpeg color filters and <code>vignette</code>, with a Super 8 overlay clip for dust and the gate.',
+ ask:'Super 8 look: warm faded color, rounded frame edges, flicker, dust specks and hairs, slight gate weave, 18 fps.',
+ run(st){st.innerHTML='<div class="clip m8">'+A()+'</div><div class="gate"></div><div class="dust"></div>';const d=st.querySelector('.dust');st._i=setInterval(()=>{let h='';const n=Math.random()*4|0;for(let i=0;i<n;i++){const hair=Math.random()<.25,sz=(.3+Math.random()*.7).toFixed(2);h+='<i class="'+(hair?'h':'')+'" style="left:'+(5+Math.random()*90).toFixed(1)+'%;top:'+(5+Math.random()*85).toFixed(1)+'%;width:'+sz+'cqw;height:'+(hair?(4+Math.random()*10).toFixed(1):sz)+'cqw"></i>';}d.innerHTML=h;},110);return 8000;}},
+{cat:'retro',name:'Film burn',aka:'Burn transition, film melt',
+ what:'A hot orange-white blob blooms across the frame like film melting in a projector.',
+ seen:'Music videos, retro intros, transitions in travel films',tool:'A film-burn overlay clip blended with screen in ffmpeg.',
+ ask:'Add a film burn at the end of clip 1 that blooms orange then white and covers the cut into clip 2, about 2 seconds.',
+ run(st){st.innerHTML='<div class="clip">'+A()+'</div><div class="burn"></div>';later(st,1300,()=>st.classList.add('burning'));return 4300;}}
+];
+
+/* ---------- build ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let picked=new Set();
+try{picked=new Set(JSON.parse(localStorage.getItem('fxLib.picked')||'[]'));}catch(e){}
+const main=document.getElementById('sections');
+let n=0;
+CATS.forEach(cat=>{
+  const sec=$('section','cat');sec.id=cat.id;
+  sec.append($('h2',null,cat.name),$('p',null,cat.blurb));
+  const grid=$('div','grid');sec.appendChild(grid);main.appendChild(sec);
+  D.filter(d=>d.cat===cat.id).forEach(d=>{
+    n++;d.id='E'+String(n).padStart(2,'0');
+    const card=$('article','card');
+    const fr=$('div','frame');const st=$('div','stage');st._t=[];
+    fr.append(st,$('div','tc',d.id));d.stage=st;
+    const b=$('div','body');
+    const tt=$('div','title');tt.append($('span','id',d.id),$('h3',null,d.name));
+    const aka=$('p','aka');aka.innerHTML='<b>Also called:</b> ';aka.append(d.aka);
+    const tool=$('details','geek');tool.innerHTML='<summary>How Claude makes it</summary><p>'+d.tool+'</p>';
+    const ask=$('div','ask');const at=$('p','ask-t',d.ask);const btns=$('div','btns');
+    const cp=$('button','primary','Copy this');cp.type='button';
+    const ad=$('button',null,'Save to my list');ad.type='button';
+    cp.addEventListener('click',()=>copy(d.ask,cp,'Copy this'));
+    ad.addEventListener('click',()=>{picked.has(d.id)?picked.delete(d.id):picked.add(d.id);sync();});
+    d.addBtn=ad;d.card=card;btns.append(cp,ad);
+    ask.append($('div','ask-l','Copy this and paste it to Claude'),at,btns);
+    b.append(tt,aka,$('p','what',d.what),$('p','seen','Seen in: '+d.seen),tool,ask);
+    card.append(fr,b);grid.appendChild(card);
+  });
+});
+
+function stop(d){const st=d.stage;st._t.forEach(clearTimeout);st._t=[];if(st._raf)cancelAnimationFrame(st._raf);st._raf=0;if(st._i)clearInterval(st._i);st._i=0;}
+function play(d){stop(d);const st=d.stage;st.className='stage';st.innerHTML='';const dur=d.run(st);if(!RM)later(st,dur,()=>play(d));}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const d=D.find(x=>x.card===e.target);if(!d)return;if(e.isIntersecting){if(!d.on){d.on=true;play(d);}}else{d.on=false;stop(d);}}),{threshold:.2});
+D.forEach(d=>{play(d);io.observe(d.card);});
+
+function copy(text,btn,label){const done=()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent=label,1400);};try{navigator.clipboard.writeText(text).then(done,()=>fallback(btn,label));}catch(e){fallback(btn,label);}}
+function fallback(btn,label){const p=btn.closest('.ask,.tray-in');const el=p&&(p.querySelector('.ask-t')||p.querySelector('textarea'));if(el){if(el.select){el.closest('.tray-out').hidden=false;document.getElementById('trayShow').textContent='Hide my list';el.select();}else{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);}}btn.textContent='Selected: press Ctrl+C';setTimeout(()=>btn.textContent=label,2200);}
+const tray=document.getElementById('tray'),sum=document.getElementById('traySum'),txt=document.getElementById('trayText'),out=document.getElementById('trayOut');
+function combined(){return 'Effects I want (mix these):\n'+D.filter(d=>picked.has(d.id)).map(d=>'- '+d.name+' ('+d.id+'): '+d.ask).join('\n');}
+function sync(){
+  D.forEach(d=>{const on=picked.has(d.id);d.addBtn.classList.toggle('on',on);d.addBtn.textContent=on?'Saved ✓':'Save to my list';d.card.classList.toggle('added',on);});
+  const k=picked.size;tray.hidden=k===0;
+  sum.innerHTML='';sum.append(k+' in your list ');sum.appendChild($('span',null,D.filter(d=>picked.has(d.id)).map(d=>d.name).join(', ')));
+  txt.value=combined();
+  try{localStorage.setItem('fxLib.picked',JSON.stringify([...picked]));}catch(e){}
+}
+document.getElementById('trayShow').addEventListener('click',e=>{out.hidden=!out.hidden;e.target.textContent=out.hidden?'Show my list':'Hide my list';});
+document.getElementById('trayCopy').addEventListener('click',e=>copy(combined(),e.target,'Copy my list'));
+document.getElementById('trayClear').addEventListener('click',()=>{picked.clear();sync();});
+picked=new Set([...picked].filter(id=>D.some(d=>d.id===id)));
+sync();
+})();
+</script>
+
+</body>
+</html>

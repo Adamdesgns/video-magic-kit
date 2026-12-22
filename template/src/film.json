@@ -1,0 +1,17 @@
+{
+  "fps": 30,
+  "bpm": 120,
+  "beats": 30,
+  "music": "music.wav",
+  "theme": { "ink": "#111111", "type": "#F6EFE2", "accent": "#EF4222", "second": "#F2B632" },
+  "shots": [
+    { "beat": 0, "scene": "rays", "caption": { "rows": [{ "text": "YOU MADE", "size": 0.6, "in": "cut" }, { "text": "THE THING", "tone": "accent", "in": "slam", "at": 4 }] } },
+    { "beat": 2, "scene": "rays", "zoom": [1.3, 1.36], "caption": { "rows": [{ "text": "NOW IT NEEDS", "size": 0.55, "in": "slideL" }, { "text": "A VIDEO", "in": "slam", "at": 5 }] } },
+    { "beat": 5, "scene": "road", "caption": { "rows": [{ "text": "PASTE", "in": "slam" }, { "text": "ONE PROMPT", "tone": "accent", "act": "steps", "at": 8 }] } },
+    { "beat": 9, "scene": "ridge", "back": { "text": "BEHIND", "tone": "type", "y": 0.4, "width": 0.88 }, "caption": { "pos": "low", "rows": [{ "text": "WORDS GO", "size": 0.5, "in": "up", "at": 8 }, { "text": "BEHIND STUFF", "size": 0.8, "tone": "accent", "in": "up", "at": 12 }] } },
+    { "beat": 13, "scene": "plain", "caption": { "rows": [{ "text": "THEY SPIN", "tone": "second", "in": "cut", "act": "spin" }, { "text": "THEY DRAG", "in": "drag", "at": 15 }, { "text": "THEY SPIKE", "tone": "accent", "in": "cut", "act": "spike", "at": 30 }] } },
+    { "beat": 17, "scene": "ticks", "caption": { "rows": [{ "text": "121", "size": 1.6, "tone": "accent", "in": "slam" }, { "text": "LOOKS TO PICK FROM", "size": 0.55, "in": "slideR", "at": 9 }] } },
+    { "beat": 21, "scene": "rays", "caption": { "rows": [{ "text": "ALL OF IT", "size": 0.8, "in": "slideL" }, { "text": "FREE", "tone": "second", "act": "stamp", "at": 12 }] } },
+    { "beat": 25, "scene": "plain", "zoom": [1, 1], "caption": { "rows": [{ "text": "VIDEO MAGIC", "in": "slam" }, { "text": "ADAMDESGNS.COM", "size": 0.5, "tone": "accent", "in": "up", "at": 15 }] } }
+  ]
+}

@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>*{box-sizing:border-box}body{margin:0}</style>
+<title>Caption Lookbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@75..125,400..900&family=Bebas+Neue&family=Caveat:wght@700&family=Cinzel:wght@600;700&family=Courier+Prime&family=Inter:wght@300;400;500;700&family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@800;900&family=Playfair+Display:ital@1&display=swap">
+<style>
+/* Layout: an editing-bay lookbook. Each style is a live 16:9 frame (always dark, like footage) with its name, aliases and a copyable "ask" line. */
+:root{
+  --bg:#eceef2; --surface:#ffffff; --fg:#14171c; --muted:#59606c; --line:#d5d9e0;
+  --accent:#c8282d; --on-accent:#ffffff; --ask:#f3f4f7;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1013; --surface:#171a1f; --fg:#e7e9ed; --muted:#9aa1ad; --line:#272b32;
+  --accent:#ff5a5f; --on-accent:#1c0a0b; --ask:#1d2127; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1013; --surface:#171a1f; --fg:#e7e9ed; --muted:#9aa1ad; --line:#272b32;
+  --accent:#ff5a5f; --on-accent:#1c0a0b; --ask:#1d2127; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font:15px/1.55 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{padding-block:40px 8px;display:grid;gap:18px}
+.eyebrow{font:700 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:8px}
+.eyebrow::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--accent);animation:rec 1.6s steps(1) infinite}
+@keyframes rec{50%{opacity:.25}}
+h1{font:850 clamp(40px,7vw,78px)/.95 var(--f-display);font-variation-settings:"wdth" 112;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.lede{max-width:62ch;color:var(--muted);font-size:17px;margin:0}
+.recipe{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px 20px;display:grid;gap:12px;max-width:900px}
+.recipe h2{font:800 14px/1 var(--f-display);letter-spacing:.08em;text-transform:uppercase;margin:0}
+.parts{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.parts li{font:500 13px/1 var(--f-body);padding:8px 10px;border-radius:6px;background:var(--ask);border:1px solid var(--line)}
+.parts b{font-family:var(--f-mono);font-size:11px;color:var(--accent);margin-right:6px}
+.recipe p{margin:0;color:var(--muted);font-size:14px}
+.recipe q{color:var(--fg);font-style:italic}
+nav.cats{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px;display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin-top:22px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+nav.cats a{font:600 13px/1 var(--f-body);color:var(--fg);text-decoration:none;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface)}
+nav.cats a:hover,nav.cats a:focus-visible{border-color:var(--accent);outline:none}
+nav.cats a span{font-family:var(--f-mono);color:var(--muted);margin-left:4px;font-size:11px}
+section.cat{padding-block:36px 8px;scroll-margin-top:70px}
+section.cat>h2{font:800 clamp(24px,3.2vw,34px)/1.05 var(--f-display);font-variation-settings:"wdth" 108;margin:0 0 4px}
+section.cat>p{margin:0 0 20px;color:var(--muted);max-width:65ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:22px}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;min-width:0}
+.card.added{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1;min-width:0}
+.title{display:flex;align-items:baseline;gap:10px}
+.id{font:700 11px/1 var(--f-mono);color:var(--accent);letter-spacing:.06em}
+.card h3{font:800 19px/1.15 var(--f-display);font-variation-settings:"wdth" 104;margin:0}
+.aka{font-size:13px;color:var(--muted);margin:0}
+.aka b{font-weight:600;color:var(--fg)}
+.what{margin:0;font-size:14.5px}
+.seen{font-size:12.5px;color:var(--muted);margin:0}
+.ask{margin-top:auto;background:var(--ask);border:1px solid var(--line);border-radius:8px;padding:10px 12px;display:grid;gap:8px}
+.ask-l{font:700 10.5px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.ask-t{font-size:13.5px;line-height:1.5;margin:0;user-select:all}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:600 12.5px/1 var(--f-body);padding:8px 11px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.primary,button.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button.primary{font-size:14px;padding:10px 16px}
+button.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+/* glossary */
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:0 28px;margin:0}
+.gloss div{padding:12px 0;border-top:1px solid var(--line)}
+.gloss dt{font:700 14.5px/1.3 var(--f-body)}
+.gloss dt small{font:500 11px var(--f-mono);color:var(--accent);margin-left:6px;letter-spacing:.04em}
+.gloss dd{margin:4px 0 0;color:var(--muted);font-size:14px}
+
+.foot{margin-top:40px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.foot a{color:var(--accent);font-weight:600;text-decoration:none}
+.foot a:hover,.foot a:focus-visible{text-decoration:underline}
+
+/* tray */
+.tray{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.12);
+  padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.tray-in{max-width:1240px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.tray-sum{font:600 14px var(--f-body);flex:1;min-width:180px}
+.tray-sum span{color:var(--muted);font-weight:400}
+.tray textarea{width:100%;min-height:110px;font:13px/1.5 var(--f-body);background:var(--ask);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:10px;resize:vertical;box-sizing:border-box}
+.tray-out{flex-basis:100%}
+
+/* ===== the frames (always dark, like footage) ===== */
+.frame{position:relative;aspect-ratio:16/9;max-width:100%;overflow:hidden;background:#000;container-type:inline-size;isolation:isolate}
+.scene{position:absolute;inset:-8%;animation:drift 22s ease-in-out infinite alternate;z-index:0}
+@keyframes drift{from{transform:scale(1) translate(0,0)}to{transform:scale(1.08) translate(-2%,1.5%)}}
+.frame::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.55) 100%),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.13'/%3E%3C/svg%3E")}
+.tc{position:absolute;top:3.5%;right:3%;z-index:4;font:500 1.9cqw/1 var(--f-mono);color:rgba(255,255,255,.55);letter-spacing:.05em}
+.bg-dusk{background:linear-gradient(180deg,#1b2440 0%,#55345a 50%,#c8714f 82%,#f0ae68 100%)}
+.bg-city{background:radial-gradient(circle at 20% 72%,rgba(255,170,70,.45),transparent 22%),radial-gradient(circle at 76% 62%,rgba(70,150,255,.42),transparent 28%),radial-gradient(circle at 52% 92%,rgba(255,60,130,.3),transparent 32%),linear-gradient(180deg,#05070d,#161b2d)}
+.bg-forest{background:radial-gradient(circle at 70% 15%,rgba(255,235,170,.35),transparent 35%),linear-gradient(180deg,#10201b,#2b4935 55%,#6f8452 100%)}
+.bg-shop{background:radial-gradient(circle at 70% 28%,rgba(255,185,105,.55),transparent 40%),linear-gradient(160deg,#2a1d14,#5a3a22 60%,#1a120c)}
+.bg-sea{background:radial-gradient(circle at 30% 20%,rgba(200,230,255,.3),transparent 40%),linear-gradient(180deg,#0a1a2a,#1e4964 55%,#5d92a7)}
+.bg-steel{background:radial-gradient(circle at 25% 30%,rgba(140,170,210,.25),transparent 40%),linear-gradient(135deg,#1b1e23,#383f49 50%,#14161a)}
+
+.stage{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding:0 6% 9%;box-sizing:border-box}
+.stage.mid{align-items:center;padding:0 5%}
+.stage.free{display:block;padding:0}
+.cap{text-align:center;max-width:100%}
+.stroke{-webkit-text-stroke:.55cqw #000;paint-order:stroke fill}
+@keyframes pop{from{transform:scale(.35);opacity:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(35%)}}
+
+.k-cap,.bx-cap{font:800 4.3cqw/1.25 Montserrat,sans-serif;text-transform:uppercase;color:#fff;display:flex;flex-wrap:wrap;justify-content:center;gap:.1em .32em;max-width:82%}
+.k-cap .w{-webkit-text-stroke:.5cqw #000;paint-order:stroke fill;transition:color .08s}
+.k-cap .on{color:#ffd400}
+.bx-cap .w{padding:.02em .18em;border-radius:.22em;transition:background-color .1s;text-shadow:0 .3cqw .8cqw rgba(0,0,0,.6)}
+.bx-cap .on{background:#6d4aff;text-shadow:none}
+
+.wbw{font:900 9cqw/1 Montserrat,sans-serif;text-transform:uppercase;color:#fff;-webkit-text-stroke:.8cqw #000;paint-order:stroke fill}
+.wbw .pop{display:inline-block;animation:pop .3s cubic-bezier(.3,1.7,.5,1) both}
+.em-box{display:inline-flex;flex-direction:column;align-items:center}
+.em-pop{font-size:.75em;-webkit-text-stroke:0;animation:emp .45s cubic-bezier(.3,1.9,.5,1) both}
+@keyframes emp{from{transform:scale(0) rotate(-40deg)}}
+
+.chunk{font:800 5.2cqw/1.1 Montserrat,sans-serif;color:#fff;text-shadow:0 .3cqw 1cqw rgba(0,0,0,.75)}
+.chunk .up{display:inline-block;margin:0 .14em;animation:fadeUp .25s ease-out both}
+
+.kw-cap{font:800 4.4cqw/1.3 Montserrat,sans-serif;text-transform:uppercase;color:#fff;-webkit-text-stroke:.45cqw #000;paint-order:stroke fill;max-width:84%}
+.kw-cap .pop{display:inline-block;margin:0 .14em;animation:pop .25s cubic-bezier(.3,1.6,.5,1) both}
+.kw-cap .kw{color:#ffe14a;font-size:1.22em}
+
+.tw{font:400 3.6cqw/1.3 "Courier Prime",monospace;color:#f1ede3;text-align:left;align-self:flex-end;margin-right:auto;max-width:70%;text-shadow:0 0 .6cqw rgba(0,0,0,.8)}
+.caret{display:inline-block;width:.55em;height:1em;vertical-align:-.15em;background:#f1ede3;margin-left:.08em;animation:blink .8s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+.ru{display:flex;flex-direction:column;align-items:flex-start;gap:.1em;font:500 2.9cqw/1.2 "JetBrains Mono",monospace;margin-right:auto}
+.ru-line{background:#000;color:#fff;padding:.18em .5em;animation:ruIn .22s ease-out both}
+@keyframes ruIn{from{transform:translateY(100%);opacity:0}}
+
+.sub{font:400 3.6cqw/1.3 Inter,sans-serif;color:#fff;text-shadow:0 0 .35cqw #000,0 .2cqw .9cqw rgba(0,0,0,.9)}
+.sub .c1{color:#7fe3ff}.sub .c2{color:#ffe14a}
+.fade{animation:fade .08s linear both}
+
+.spk{position:absolute;bottom:0;width:26%;aspect-ratio:1/1.05;
+  background:radial-gradient(circle at 50% 34%,#0a0c10 0 19%,transparent 19.5%),radial-gradient(ellipse 50% 46% at 50% 100%,#0a0c10 0 98%,transparent 100%)}
+.spk.l{left:8%}.spk.r{right:8%}
+.bub{position:absolute;max-width:38%;background:#fff;color:#111;font:700 2.6cqw/1.25 Inter,sans-serif;padding:.6em .85em;border-radius:1em;animation:pop .38s cubic-bezier(.3,1.7,.5,1) both;box-shadow:0 .4cqw 1.2cqw rgba(0,0,0,.35)}
+.bub::after{content:"";position:absolute;bottom:-.55em;width:1.1em;height:1.1em;background:#fff;clip-path:polygon(0 0,100% 0,30% 100%)}
+.bub.l{left:20%;top:22%;transform-origin:20% 100%}.bub.l::after{left:18%}
+.bub.r{right:18%;top:34%;transform-origin:80% 100%}.bub.r::after{right:18%;transform:scaleX(-1)}
+
+.slam{font:400 9cqw/1 Anton,Impact,sans-serif;color:#fff;text-transform:uppercase;text-shadow:0 .5cqw 1.5cqw rgba(0,0,0,.7)}
+.slam-in{display:inline-block;animation:slamIn .32s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes slamIn{0%{transform:scale(2.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.shake{animation:shake .32s .22s}
+@keyframes shake{20%{transform:translate(-1.4%,.9%)}40%{transform:translate(1.2%,-1%)}60%{transform:translate(-.7%,.5%)}80%{transform:translate(.4%,-.2%)}}
+
+.thumb{transform:rotate(-4deg)}
+.th-in{display:flex;flex-direction:column;align-items:center;animation:pop .45s cubic-bezier(.3,1.7,.5,1) both,bob 1.4s .45s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-4%) rotate(1.5deg)}}
+.th-in span{font:900 8cqw/1 Montserrat,sans-serif;-webkit-text-stroke:1.4cqw #000;paint-order:stroke fill;text-shadow:0 1cqw 0 #000;letter-spacing:-.01em}
+.th1{color:#fff}.th2{color:#ffe23a;font-size:11.5cqw!important}
+
+.count{display:flex;flex-direction:column;align-items:center;gap:.4cqw}
+.num{font:900 12cqw/1 Montserrat,sans-serif;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 .6cqw 2cqw rgba(0,0,0,.6)}
+.cnt-l{font:500 2.6cqw Inter,sans-serif;color:#e6e9ef;letter-spacing:.04em}
+
+.mask{font:400 7cqw/1.02 Anton,Impact,sans-serif;color:#fff;text-transform:uppercase}
+.m{overflow:hidden;padding:0 .05em}
+.m-in{animation:mUp .75s cubic-bezier(.2,.85,.2,1) both}
+@keyframes mUp{from{transform:translateY(108%)}}
+.mask.out .m-in{animation:mOut .5s cubic-bezier(.7,0,.85,.25) both}
+@keyframes mOut{from{transform:translateY(0)}to{transform:translateY(-108%)}}
+
+.blur{font:300 5cqw/1.25 Inter,sans-serif;color:#fff;max-width:80%;text-shadow:0 0 1.5cqw rgba(0,0,0,.35)}
+.blur span{display:inline-block;margin:0 .14em;animation:blIn .7s ease-out both}
+@keyframes blIn{from{filter:blur(.3em);opacity:0;transform:translateY(.25em)}}
+.blur.out span{animation:fadeOut .5s ease-in both}
+@keyframes fadeOut{from{opacity:1}to{opacity:0;filter:blur(.15em)}}
+
+.casc{font:900 7.5cqw/1 "Archivo",sans-serif;font-variation-settings:"wdth" 125;color:#fff;perspective:400px;text-shadow:0 .4cqw 1.4cqw rgba(0,0,0,.5)}
+.ch{display:inline-block;animation:chIn .55s cubic-bezier(.2,1.5,.4,1) both;transform-origin:50% 0}
+@keyframes chIn{from{transform:translateY(-70%) rotateX(90deg);opacity:0}}
+
+.wave{font:900 7cqw/1 Montserrat,sans-serif;color:#fff;-webkit-text-stroke:.5cqw #2a1a6b;paint-order:stroke fill}
+.wv{display:inline-block;animation:wave 1.2s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:translateY(0)}50%{transform:translateY(-28%)}}
+
+.kin{display:flex;flex-direction:column;align-items:flex-start;line-height:.92;text-align:left;width:68%}
+.kin>div{white-space:nowrap}
+.k1{font:400 11cqw Anton,sans-serif;color:#fff;animation:inL .5s cubic-bezier(.2,.9,.2,1) both}
+.k2{font:italic 400 4.6cqw "Playfair Display",serif;color:#ffd9a8;align-self:flex-end;animation:inR .5s cubic-bezier(.2,.9,.2,1) both}
+.k3{font:400 8.4cqw Anton,sans-serif;color:#ffe14a;animation:drop .5s cubic-bezier(.3,1.5,.5,1) both}
+.k4{font:italic 400 6cqw "Playfair Display",serif;color:#fff;align-self:flex-end;animation:inR .5s cubic-bezier(.2,.9,.2,1) both}
+@keyframes inL{from{transform:translateX(-60%);opacity:0}}
+@keyframes inR{from{transform:translateX(60%);opacity:0}}
+@keyframes drop{from{transform:translateY(-120%);opacity:0}}
+
+.scr{font:700 5cqw/1 "JetBrains Mono",monospace;color:#d9ffe9;letter-spacing:.04em;white-space:pre;text-shadow:0 0 1.2cqw rgba(80,255,170,.45)}
+
+.glitch{position:relative;display:inline-block;font:400 8.5cqw/1 Anton,sans-serif;color:#fff;text-transform:uppercase;animation:gMain 2s steps(1) infinite}
+.glitch::before,.glitch::after{content:attr(data-text);position:absolute;inset:0;mix-blend-mode:screen}
+.glitch::before{color:#ff2a55;transform:translate(-.35cqw,0);animation:g1 2s steps(1) infinite}
+.glitch::after{color:#18e0ff;transform:translate(.35cqw,0);animation:g2 2s steps(1) infinite}
+@keyframes g1{0%{clip-path:inset(0)}12%{clip-path:inset(12% 0 58% 0);transform:translate(-1.6cqw,.3cqw)}16%{clip-path:inset(60% 0 12% 0);transform:translate(1.2cqw,0)}20%{clip-path:inset(0);transform:translate(-.35cqw,0)}66%{clip-path:inset(35% 0 40% 0);transform:translate(-1.2cqw,0)}70%{clip-path:inset(0);transform:translate(-.35cqw,0)}}
+@keyframes g2{0%{clip-path:inset(0)}12%{clip-path:inset(55% 0 20% 0);transform:translate(1.6cqw,-.3cqw)}16%{clip-path:inset(8% 0 70% 0);transform:translate(-1cqw,0)}20%{clip-path:inset(0);transform:translate(.35cqw,0)}66%{clip-path:inset(20% 0 55% 0);transform:translate(1.4cqw,0)}70%{clip-path:inset(0);transform:translate(.35cqw,0)}}
+@keyframes gMain{12%{transform:translateX(.6cqw)}16%{transform:translateX(-.5cqw)}20%{transform:none}66%{transform:skewX(-8deg)}70%{transform:none}}
+
+.wo{width:84%;overflow:visible}
+.wo text{font:700 132px Caveat,cursive;fill:transparent;stroke:#fff;stroke-width:2.2;stroke-dasharray:1400;stroke-dashoffset:1400;animation:draw 2.4s ease-in-out forwards,fillIn .6s 2.1s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes fillIn{to{fill:#fff}}
+
+.lb{position:absolute;left:0;right:0;height:14%;background:#000;animation:lbIn .9s cubic-bezier(.6,0,.2,1) both;z-index:2}
+.lb.top{top:0}.lb.bot{bottom:0;display:flex;align-items:center;justify-content:center}
+@keyframes lbIn{from{height:0}}
+.lb-cap{font:500 1.75cqw/1 Inter,sans-serif;letter-spacing:.34em;color:#e9e4d8;white-space:nowrap;opacity:0;animation:fade 1s .9s forwards}
+
+.spread{display:inline-block;white-space:nowrap;font:600 4.6cqw/1 Cinzel,serif;color:#efe6d0;animation:spread 2.2s linear both;text-shadow:0 0 1.5cqw rgba(0,0,0,.6)}
+@keyframes spread{0%{letter-spacing:.04em;opacity:0}22%{opacity:1}78%{opacity:1}100%{letter-spacing:.4em;opacity:0}}
+
+.it{position:absolute;inset:0;background:radial-gradient(ellipse at center,#1f1b16 0%,#050505 78%);display:grid;place-items:center;animation:flick .16s steps(2) infinite}
+@keyframes flick{50%{opacity:.9}}
+.it-box{border:.45cqw double #d8cfbb;padding:3.4cqw 7cqw;text-align:center;color:#e8dfca;font:italic 400 4.2cqw/1.35 "Playfair Display",serif;animation:fade .6s both}
+.it-orn{font:400 3cqw/1 serif;font-style:normal;color:#b9ad93;margin:.4em 0}
+
+.loc{position:absolute;left:6%;bottom:12%;font:500 2.5cqw/1.5 "JetBrains Mono",monospace;color:#fff;letter-spacing:.1em;text-shadow:0 0 .6cqw rgba(0,0,0,.9)}
+.loc .l2{color:#cfd5de}
+
+.lt{position:absolute;left:6%;bottom:13%;display:flex;gap:1.3cqw;align-items:stretch}
+.lt-bar{width:.7cqw;background:#ffb020;animation:barIn .35s ease-out both;transform-origin:bottom}
+@keyframes barIn{from{transform:scaleY(0)}}
+.lt-text{overflow:hidden;display:flex;flex-direction:column;justify-content:center;gap:.3cqw}
+.lt-name{font:800 3.4cqw/1.05 Montserrat,sans-serif;color:#fff;animation:ltIn .5s .25s cubic-bezier(.2,.85,.2,1) both;text-shadow:0 .2cqw .8cqw rgba(0,0,0,.6)}
+.lt-role{font:500 2.1cqw/1.2 Inter,sans-serif;color:#dfe3ea;animation:ltIn .5s .38s cubic-bezier(.2,.85,.2,1) both;text-shadow:0 .2cqw .8cqw rgba(0,0,0,.6)}
+@keyframes ltIn{from{transform:translateX(-112%)}}
+.lt.out .lt-name,.lt.out .lt-role{animation:ltOut .35s ease-in both}
+@keyframes ltOut{from{transform:none}to{transform:translateX(-112%)}}
+.lt.out .lt-bar{animation:barOut .25s .3s ease-in both}
+@keyframes barOut{from{transform:none}to{transform:scaleY(0)}}
+
+.neon{font:400 10cqw/1 "Bebas Neue",sans-serif;letter-spacing:.06em;color:#ffeaf6;text-shadow:0 0 .4cqw #fff,0 0 1.2cqw #ff3fb4,0 0 3cqw #ff3fb4,0 0 6cqw #ff1f9e;animation:neonOn 1.5s steps(1) both}
+@keyframes neonOn{0%{opacity:.08}10%{opacity:1}14%{opacity:.15}20%{opacity:1}25%{opacity:.35}31%,100%{opacity:1}}
+
+.olf{font:400 16cqw/1 Anton,sans-serif;color:transparent;-webkit-text-stroke:.28cqw #fff;background:linear-gradient(#fff,#fff) no-repeat 0 0/0% 100%;-webkit-background-clip:text;background-clip:text;animation:olf 1.3s .7s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes olf{to{background-size:100% 100%}}
+
+.shine{font:700 6.4cqw/1 Cinzel,serif;letter-spacing:.06em;background:linear-gradient(110deg,#7d5a1c 0%,#d6a548 34%,#fff4c8 47%,#d6a548 60%,#7d5a1c 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.6s ease-in-out infinite;filter:drop-shadow(0 .4cqw .8cqw rgba(0,0,0,.6))}
+@keyframes shine{from{background-position:100% 0}to{background-position:0 0}}
+
+.bh-text{position:absolute;left:0;right:0;top:8%;text-align:center;font:400 25cqw/1 Anton,sans-serif;color:#f4efe6;letter-spacing:.01em;animation:bhUp 1.2s cubic-bezier(.2,.85,.2,1) both}
+@keyframes bhUp{from{transform:translateY(28%);opacity:0}}
+.bh-person{position:absolute;left:0;bottom:0;width:100%;height:86%;fill:#0a0c10}
+
+.ko-stage{background:#0c0c0f}
+.ko{font:400 27cqw/1 Anton,sans-serif;letter-spacing:.02em;background:linear-gradient(120deg,#ff7a18,#af002d 25%,#3a1c71 45%,#319197 65%,#ffd200 85%,#ff7a18);background-size:320% 320%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:koMove 6s linear infinite alternate}
+@keyframes koMove{from{background-position:0% 30%}to{background-position:100% 70%}}
+
+@media (prefers-reduced-motion: reduce){
+  .scene,.eyebrow::before{animation:none}
+  .frame *,.frame *::before,.frame *::after{animation-iteration-count:1!important}
+}
+/* library link bar: the same row of links sits at the top of every page in the Film Library */
+.lib{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding-top:16px;font:600 13px/1 var(--f-body)}
+.lib a,.lib span{padding:9px 13px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);text-decoration:none}
+.lib a:hover,.lib a:focus-visible{color:var(--fg);border-color:var(--accent);outline:none}
+.lib a.home{color:var(--accent);font-weight:700}
+.lib span{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <nav class="lib" aria-label="Film Library pages">
+    <a class="home" href="index.html">← Film Library</a>
+    <a href="shots.html">1 Shots</a>
+    <a href="lighting.html">2 Light</a>
+    <a href="effects.html">3 Effects</a>
+    <span aria-current="page">4 Words</span>
+  </nav>
+  <header class="top">
+    <div class="eyebrow">Playing live · 32 styles</div>
+    <h1>Caption Lookbook</h1>
+    <p class="lede">Captions are the words on the screen. You don't need to know what any style is called. Every little video below shows one. Find the one you like, press Copy, and paste it to Claude.</p>
+    <div class="recipe">
+      <h2>How to use this page</h2>
+      <ul class="parts">
+        <li><b>1</b>Watch the little videos</li>
+        <li><b>2</b>Find one you like</li>
+        <li><b>3</b>Press Copy and paste it to Claude</li>
+      </ul>
+      <p>Want more than one? Press <b>Save to my list</b> on a few, then copy your whole list from the bar at the bottom.</p>
+    </div>
+  </header>
+
+  <nav class="cats" aria-label="Categories">
+    <a href="#timing">How words show up<span>8</span></a>
+    <a href="#emphasis">Making a word hit<span>6</span></a>
+    <a href="#motion">Motion and effects<span>8</span></a>
+    <a href="#film">Film and title looks<span>10</span></a>
+    <a href="#words">Words to know<span>14</span></a>
+  </nav>
+
+  <main id="sections"></main>
+
+  <section class="cat" id="words">
+    <h2>Words to know</h2>
+    <p>Words you'll hear when people talk about captions, in plain talk.</p>
+    <dl class="gloss">
+      <div><dt>Captions</dt><dd>The words on the screen that show what someone is saying.</dd></div>
+      <div><dt>Burned-in captions <small>open captions</small></dt><dd>Words that are part of the video picture. They are always there and can't be turned off. This is what you want for TikTok, Reels and Shorts.</dd></div>
+      <div><dt>Closed captions <small>SRT file</small></dt><dd>Words kept in a separate file. The viewer can switch them on or off, like on YouTube or Netflix. They look plain.</dd></div>
+      <div><dt>Word timing</dt><dd>Knowing the exact moment each word is said. You need it for any style where words light up one by one. Claude can work this out from your video.</dd></div>
+      <div><dt>Lower third</dt><dd>The bottom part of the screen. Most captions and name titles go there.</dd></div>
+      <div><dt>Safe zone</dt><dd>The part of the screen that app buttons don't cover. On tall phone videos, keep words away from the very bottom and the right edge.</dd></div>
+      <div><dt>Outline <small>stroke</small></dt><dd>A line drawn around each letter so the words are easy to read on any background.</dd></div>
+      <div><dt>Drop shadow</dt><dd>A shadow under the letters. Soft and blurry looks like a movie. Hard and solid looks like a sticker.</dd></div>
+      <div><dt>Weight</dt><dd>How thick the letters are. Thin, regular, bold or extra bold. Social videos mostly use extra bold.</dd></div>
+      <div><dt>Letter spacing <small>tracking</small></dt><dd>How far apart the letters sit. Wide spacing gives the movie-trailer look.</dd></div>
+      <div><dt>ALL CAPS vs normal</dt><dd>ALL CAPS feels loud and punchy. Normal letters feel calm, like a movie.</dd></div>
+      <div><dt>Bounce <small>overshoot</small></dt><dd>When a word pops in a little too big and then settles back. It makes the words feel springy.</dd></div>
+      <div><dt>Stagger</dt><dd>A tiny wait between each word or letter starting to move, so they come in one after another.</dd></div>
+      <div><dt>In, hold, out</dt><dd>The words come in, stay for a bit, then leave. You can say how long each part takes.</dd></div>
+    </dl>
+  </section>
+  <footer class="foot">Made by <a target="_blank" rel="noopener" href="https://x.com/AdamDesgns">@AdamDesgns</a>. Free to use and share.</footer>
+</div>
+
+<div class="tray" id="tray" hidden>
+  <div class="tray-in">
+    <div class="tray-sum" id="traySum"></div>
+    <div class="btns">
+      <button type="button" id="trayShow">Show my list</button>
+      <button type="button" id="trayCopy" class="pri">Copy my list</button>
+      <button type="button" id="trayClear">Clear</button>
+    </div>
+    <div class="tray-out" id="trayOut" hidden><textarea id="trayText" readonly aria-label="Combined caption request"></textarea></div>
+  </div>
+</div>
+
+<script>
+(function(){
+const LINE=['Nobody','was','coming.','So','I','built','it','myself.'];
+const $=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;};
+const later=(st,ms,fn)=>{st._t.push(setTimeout(fn,ms));};
+function put(st,cls,mode){if(mode)st.classList.add(mode);const c=$('div','cap '+cls);st.appendChild(c);return c;}
+function raf(st,fn){const loop=t=>{if(fn(t)!==false)st._raf=requestAnimationFrame(loop);};st._raf=requestAnimationFrame(loop);}
+
+const CATS=[
+ {id:'timing',name:'How words show up',blurb:'How the words pop up: a whole sentence, one word at a time, or letter by letter. Pick this first. It changes the whole feel.'},
+ {id:'emphasis',name:'Making a word hit',blurb:'Ways to make the important words land harder than the rest.'},
+ {id:'motion',name:'Motion and effects',blurb:'How the text moves in, moves while it sits there, and leaves.'},
+ {id:'film',name:'Film and title looks',blurb:'Looks from movies, trailers and TV. Use these for titles and big moments, not for every sentence.'}
+];
+
+const D=[
+/* ---------- TIMING ---------- */
+{cat:'timing',bg:'city',name:'Karaoke highlight',aka:'Active-word highlight, word highlight captions',
+ what:'The whole line stays on screen and the word being spoken lights up in a second color.',
+ seen:'Podcast clips, talking-head TikToks and Reels',
+ ask:'Karaoke-style captions: show the full line, highlight the word being spoken in yellow (#FFD400), white ExtraBold all-caps text with a black outline, centered in the lower third.',
+ run(st){const c=put(st,'k-cap');const ws=LINE.map(w=>c.appendChild($('span','w',w)));ws.forEach((w,i)=>later(st,300+i*360,()=>{ws.forEach(x=>x.classList.remove('on'));w.classList.add('on');}));return 300+ws.length*360+900;}},
+{cat:'timing',bg:'shop',name:'Word-by-word pop',aka:'One-word captions, single-word captions, "Hormozi style"',
+ what:'One big word on screen at a time, each popping in with a little bounce, dead center.',
+ seen:'Business and motivation Shorts, fast-paced edits',
+ ask:'One-word-at-a-time captions: a single huge word centered on screen, each word scale-pops in with a slight overshoot, Montserrat Black, white with a thick black outline, synced to word-level timestamps.',
+ run(st){const c=put(st,'wbw','mid');LINE.forEach((w,i)=>later(st,i*400,()=>c.replaceChildren($('span','pop',w))));return LINE.length*400+700;}},
+{cat:'timing',bg:'dusk',name:'Phrase chunks',aka:'2–3 word captions, short-burst captions',
+ what:'Two or three words at a time, split where you naturally pause. Fast to read without the jumpiness of single words.',
+ seen:'Vlogs, explainers, most modern Reels',
+ ask:'Captions in short chunks of 2–3 words, split at natural pauses, each chunk fades up quickly, bold sans in white with a soft shadow, lower third.',
+ run(st){const G=[['Nobody','was'],['coming.'],['So','I','built'],['it','myself.']];const c=put(st,'chunk');G.forEach((g,i)=>later(st,i*720,()=>c.replaceChildren(...g.map((w,j)=>{const s=$('span','up',w);s.style.animationDelay=j*55+'ms';return s;}))));return G.length*720+700;}},
+{cat:'timing',bg:'steel',name:'Typewriter',aka:'Type-on, character reveal',
+ what:'Letters appear one at a time like they are being typed, with a blinking cursor.',
+ seen:'Documentaries, true crime, tech explainers',
+ ask:'Typewriter caption: text types on letter by letter (about 18 letters a second) in a Courier-style monospace font with a blinking cursor, lower left.',
+ run(st){const c=put(st,'tw');const t='Nobody was coming. So I built it myself.';const s=$('span');c.append(s,$('span','caret'));[...t].forEach((ch,i)=>later(st,250+i*55,()=>{s.textContent+=ch;}));return 250+t.length*55+1700;}},
+{cat:'timing',bg:'sea',name:'Roll-up captions',aka:'Broadcast captions, live TV closed captions',
+ what:'Lines scroll upward in black boxes, a few at a time, like live news captions. Words in brackets, like [MUSIC], tell you about sounds.',
+ seen:'Live TV, news, sports broadcasts',
+ ask:'Roll-up broadcast captions: white monospace caps on solid black boxes, 3 lines max, each new line pushes the old ones up, include sound tags like [MACHINE HUMMING].',
+ run(st){const L=['>> NOBODY WAS COMING.','SO I BUILT IT','MYSELF.','[ MACHINE HUMMING ]'];const c=put(st,'ru');L.forEach((l,i)=>later(st,i*900,()=>{c.appendChild($('div','ru-line',l));if(c.children.length>3)c.firstElementChild.remove();}));return L.length*900+1300;}},
+{cat:'timing',bg:'forest',name:'Pop-on subtitles',aka:'Classic film subtitles, Netflix-style, block subtitles',
+ what:'A full sentence appears at once, holds, then cuts away. Plain white with a soft shadow, normal capital letters like in a sentence. The quiet default for films.',
+ seen:'Movies, streaming shows, foreign-language films',
+ ask:'Classic pop-on subtitles: full sentences, max 2 lines of about 42 characters, white sentence-case sans (regular weight) with a soft dark shadow, bottom center, hard cuts in and out, no animation.',
+ run(st){const S=['Nobody was coming.','So I built it myself.'];const c=put(st,'sub');S.forEach((s,i)=>{later(st,300+i*1900,()=>c.replaceChildren($('span','fade',s)));later(st,300+i*1900+1650,()=>c.replaceChildren());});return 300+S.length*1900+400;}},
+{cat:'timing',bg:'dusk',name:'Speaker colors',aka:'Color-coded dialogue, two-speaker subtitles',
+ what:'Each person gets their own caption color, with a dash at the start of the line, so you always know who is talking.',
+ seen:'Interviews, podcasts, accessibility-focused subtitles',
+ ask:'Color-coded dialogue captions: speaker A in cyan, speaker B in yellow, each line starts with a dash, pop-on, bottom center.',
+ run(st){const S=[['- You built all this alone?','c1'],['- Nobody else was coming.','c2']];const c=put(st,'sub');S.forEach((s,i)=>{later(st,300+i*1800,()=>c.replaceChildren($('span','fade '+s[1],s[0])));});later(st,300+2*1800,()=>c.replaceChildren());return 300+2*1800+500;}},
+{cat:'timing',bg:'shop',name:'Speech-bubble captions',aka:'Anchored captions, comic captions, positioned captions',
+ what:'Captions sit next to the person talking, in a bubble, instead of along the bottom.',
+ seen:'Comedy sketches, reaction videos, explainer animation',
+ ask:'Speech-bubble captions placed beside each speaker’s head: white rounded bubble with a tail pointing at them, dark bold text, each bubble pops in with a bounce.',
+ run(st){st.classList.add('free');st.append($('div','spk l'),$('div','spk r'));later(st,300,()=>st.appendChild($('div','bub l','You built all this alone?')));later(st,1700,()=>st.appendChild($('div','bub r','Nobody else was coming.')));return 4300;}},
+
+/* ---------- EMPHASIS ---------- */
+{cat:'emphasis',bg:'steel',name:'Box highlight',aka:'Highlight pill, background-box active word',
+ what:'Like karaoke, but the spoken word gets a colored box behind it that jumps from word to word.',
+ seen:'Podcast clips, creator Shorts',
+ ask:'Box-highlight captions: full line visible, a rounded purple (#6D4AFF) box jumps behind each word as it is spoken, white ExtraBold caps, centered.',
+ run(st){const c=put(st,'bx-cap');const ws=LINE.map(w=>c.appendChild($('span','w',w)));ws.forEach((w,i)=>later(st,300+i*360,()=>{ws.forEach(x=>x.classList.remove('on'));w.classList.add('on');}));return 300+ws.length*360+900;}},
+{cat:'emphasis',bg:'city',name:'Keyword emphasis',aka:'Color emphasis, accent words',
+ what:'Most words stay white. The important ones come in bigger and in color.',
+ seen:'Ads, sales videos, motivational edits',
+ ask:'Build the line word by word in white, and make the key words (like "built" and "myself") about 20% bigger and yellow so they hit.',
+ run(st){const K=new Set(['built','myself.']);const c=put(st,'kw-cap');LINE.forEach((w,i)=>later(st,i*300,()=>c.appendChild($('span','pop'+(K.has(w)?' kw':''),w))));return LINE.length*300+1600;}},
+{cat:'emphasis',bg:'forest',name:'Emoji punch',aka:'Auto-emoji captions, reaction emoji',
+ what:'An emoji pops up above certain words to add a reaction or a joke.',
+ seen:'TikTok and Reels creators, lifestyle content',
+ ask:'Word-by-word captions with an emoji spinning and popping in above key words, only on about 1 in 4 words so it doesn’t get noisy.',
+ run(st){const E={'coming.':'\u{1FAE0}','built':'\u{1F6E0}️','myself.':'\u{1F4AA}'};const c=put(st,'wbw','mid');LINE.forEach((w,i)=>later(st,i*430,()=>{const b=$('span','em-box');if(E[w])b.appendChild($('span','em-pop',E[w]));b.appendChild($('span','pop',w));c.replaceChildren(b);}));return LINE.length*430+700;}},
+{cat:'emphasis',bg:'dusk',name:'Slam-in with shake',aka:'Impact text, punch-in text, hit text',
+ what:'Each phrase slams in from huge to normal size and the frame shakes when it lands.',
+ seen:'Trailers, hype edits, sports and gym videos',
+ ask:'Impact captions: each phrase slams in from about 280% size down to 100%, then a short camera shake on landing, condensed heavy font (Anton), all caps.',
+ run(st){const B=['NOBODY WAS COMING.','SO I BUILT IT','MYSELF.'];const c=put(st,'slam','mid');B.forEach((b,i)=>later(st,i*950,()=>{c.replaceChildren($('span','slam-in',b));st.classList.remove('shake');void st.offsetWidth;st.classList.add('shake');}));return B.length*950+800;}},
+{cat:'emphasis',bg:'sea',name:'Thumbnail text',aka:'Chunky stroke, sticker text, YouTuber text',
+ what:'Fat letters, a very thick black outline, a hard drop shadow, tilted, gently bobbing.',
+ seen:'YouTube thumbnails and intros, challenge videos',
+ ask:'YouTube-thumbnail style text: Montserrat Black, white and yellow, very thick black outline, hard black drop shadow straight down, tilted about -4 degrees, bounces in then bobs gently.',
+ run(st){const c=put(st,'thumb','mid');const i=$('div','th-in');i.append($('span','th1','I BUILT IT'),$('span','th2','MYSELF'));c.appendChild(i);return 4000;}},
+{cat:'emphasis',bg:'steel',name:'Number ticker',aka:'Count-up, rolling numbers, odometer',
+ what:'A number counts up fast and eases to a stop. Great for stats, days, money and results.',
+ seen:'Results videos, finance content, recap reels',
+ ask:'Count-up number: ticks from 1 to 90 over 1.6 seconds with ease-out (fast, then settling), big bold numbers that don’t wiggle as they change, small label underneath.',
+ run(st){const c=put(st,'count','mid');const n=$('div','num','DAY 1');c.append(n,$('div','cnt-l','of building it myself'));let t0=null;raf(st,t=>{if(t0===null)t0=t;const p=Math.min(1,(t-t0)/1600);n.textContent='DAY '+Math.max(1,Math.round((1-Math.pow(1-p,3))*90));return p<1;});return 3400;}},
+
+/* ---------- MOTION ---------- */
+{cat:'motion',bg:'dusk',name:'Masked line reveal',aka:'Slide-up reveal, line rise, text wipe',
+ what:'Each line slides up from behind an invisible edge, like it is rising out of a slot. Clean and expensive-looking.',
+ seen:'Premium brand films, fashion, product launches',
+ ask:'Masked line reveal: each line slides up from behind an invisible mask, 0.2s between lines, smooth ease-out, then exits by sliding up and out the top.',
+ run(st){const c=put(st,'mask','mid');['NOBODY WAS COMING.','SO I BUILT IT MYSELF.'].forEach((l,i)=>{const m=$('div','m');const s=$('div','m-in',l);s.style.animationDelay=(150+i*220)+'ms';m.appendChild(s);c.appendChild(m);});later(st,2900,()=>c.classList.add('out'));return 3700;}},
+{cat:'motion',bg:'sea',name:'Blur-in',aka:'Focus-pull text, soft reveal',
+ what:'Words drift in out of focus and sharpen, one after another. Calm and cinematic.',
+ seen:'Travel films, wedding films, emotional moments',
+ ask:'Blur-in captions: each word fades in from heavy blur to sharp with a slight upward drift, 0.1s between words, thin elegant sans, centered.',
+ run(st){const c=put(st,'blur','mid');'Nobody was coming. So I built it myself.'.split(' ').forEach((w,i)=>{const s=$('span',null,w);s.style.animationDelay=i*110+'ms';c.appendChild(s);});later(st,3000,()=>c.classList.add('out'));return 3700;}},
+{cat:'motion',bg:'city',name:'Letter cascade',aka:'Character stagger, per-letter animation',
+ what:'Letters flip down into place one after another.',
+ seen:'Title sequences, YouTube intros',
+ ask:'Per-letter stagger: each letter drops and flips into place 45ms after the one before, with a small bounce, heavy wide sans.',
+ run(st){const c=put(st,'casc','mid');[...'BUILT IT MYSELF'].forEach((ch,i)=>{const s=$('span','ch',ch===' '?' ':ch);s.style.animationDelay=i*45+'ms';c.appendChild(s);});return 3000;}},
+{cat:'motion',bg:'forest',name:'Wave text',aka:'Bouncing letters, sine-wave text',
+ what:'Letters bob up and down in a rolling wave. Playful.',
+ seen:'Kids content, music, light-hearted edits',
+ ask:'Wave text: letters bob up and down in a continuous rolling wave, about 70ms offset per letter, playful bold font with a colored outline.',
+ run(st){const c=put(st,'wave','mid');[...'so I built it myself'].forEach((ch,i)=>{const s=$('span','wv',ch===' '?' ':ch);s.style.animationDelay=i*70+'ms';c.appendChild(s);});return 8000;}},
+{cat:'motion',bg:'shop',name:'Kinetic typography',aka:'Kinetic type, typographic layout, type collage',
+ what:'Words build into a designed block with mixed sizes and fonts, each arriving its own way. The music-video and title-sequence look.',
+ seen:'Lyric videos, title sequences, motion-design reels',
+ ask:'Kinetic typography: words build into a stacked layout with mixed sizes and fonts (huge condensed caps for key words, small italic serif for filler words), each line enters from a different direction.',
+ run(st){const c=put(st,'kin','mid');[['NOBODY','k1'],['was coming.','k2'],['SO I BUILT IT','k3'],['myself.','k4']].forEach((r,i)=>later(st,i*420,()=>c.appendChild($('div',r[1],r[0]))));return 4300;}},
+{cat:'motion',bg:'steel',name:'Decode scramble',aka:'Text scramble, hacker text, decrypt effect',
+ what:'Random characters flicker, then lock into the real words from left to right.',
+ seen:'Tech and cyber themes, heist films, game trailers',
+ ask:'Scramble/decode text: random characters cycle and resolve into the real words left to right over about 1.4 seconds, monospace, white with a faint green glow.',
+ run(st){const c=put(st,'scr','mid');const T='SO I BUILT IT MYSELF',A='ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&@$0123456789';let t0=null;raf(st,t=>{if(t0===null)t0=t;const p=(t-t0)/1400;c.textContent=[...T].map((ch,i)=>ch===' '?' ':(i/T.length<p?ch:A[Math.random()*A.length|0])).join('');return p<1.05;});return 3400;}},
+{cat:'motion',bg:'city',name:'Glitch / RGB split',aka:'Chromatic aberration text, digital distortion',
+ what:'Red and cyan copies of the text jitter and tear apart in short bursts.',
+ seen:'Electronic music, gaming, tech promos, horror',
+ ask:'Glitch text: red and cyan offset copies (RGB split), short horizontal tearing bursts every second or two, condensed caps.',
+ run(st){const c=put(st,'','mid');const s=$('span','glitch','NOBODY WAS COMING');s.dataset.text='NOBODY WAS COMING';c.appendChild(s);return 6000;}},
+{cat:'motion',bg:'dusk',name:'Write-on',aka:'Handwriting reveal, stroke draw, signature animation',
+ what:'The letters draw themselves like a pen, then fill in.',
+ seen:'Wedding films, personal stories, brand signatures',
+ ask:'Write-on handwriting: script font drawn on as an outline like a pen over about 2.4 seconds, then the fill fades in.',
+ run(st){st.classList.add('mid');st.innerHTML='<svg class="wo" viewBox="0 0 800 220" aria-hidden="true"><text x="400" y="150" text-anchor="middle">built it myself</text></svg>';return 4600;}},
+
+/* ---------- FILM ---------- */
+{cat:'film',bg:'sea',name:'Letterbox caption',aka:'Cinemascope bars, black bars, widescreen caption',
+ what:'Black bars slide in top and bottom, and small widely-spaced text sits inside the bottom bar.',
+ seen:'Short films, cinematic travel videos, moody intros',
+ ask:'Letterbox bars (2.39:1 widescreen look) slide in from top and bottom, then a small wide-spaced all-caps caption fades in inside the bottom bar.',
+ run(st){st.classList.add('free');const b=$('div','lb bot');b.appendChild($('div','lb-cap','NOBODY WAS COMING · SO I BUILT IT MYSELF'));st.append($('div','lb top'),b);return 5200;}},
+{cat:'film',bg:'steel',name:'Trailer title',aka:'Slow-spread title, tracking-out text, trailer card',
+ what:'Elegant serif capitals fade in while the letters slowly drift apart. The classic movie-trailer card.',
+ seen:'Movie trailers, epic promos',
+ ask:'Trailer title cards: centered serif caps (Cinzel or a Trajan-style font), letter spacing slowly widens while fading in and out, about 2 seconds per card, on a dark frame.',
+ run(st){const c=put(st,'','mid');['THIS WINTER','NOBODY WAS COMING'].forEach((t,i)=>later(st,i*2300,()=>c.replaceChildren($('span','spread',t))));return 2*2300+300;}},
+{cat:'film',bg:'steel',name:'Intertitle',aka:'Silent-film title card, dialogue card',
+ what:'A full black card with an ornate border and italic serif text, with old-film flicker.',
+ seen:'Silent films, retro and vintage edits, chapter breaks',
+ ask:'Silent-film intertitle: full-screen black card, double-line border with small ornaments, italic serif text, light flicker and film grain.',
+ run(st){st.classList.add('free');st.innerHTML='<div class="it"><div class="it-box"><div class="it-orn">❦</div>Nobody was coming.<br>So I built it myself.<div class="it-orn">❦</div></div></div>';return 5000;}},
+{cat:'film',bg:'city',name:'Location stamp',aka:'Place-and-time slug, establishing caption',
+ what:'Place and time type out in a lower corner to set the scene.',
+ seen:'Thrillers, spy films, true crime',
+ ask:'Location/time stamp: lower-left, monospace caps, place types on first, then the time on a second line, holds 2 seconds.',
+ run(st){st.classList.add('free');const c=$('div','loc');const a=$('div'),b=$('div','l2');c.append(a,b);st.appendChild(c);const A='DETROIT, MICHIGAN',B='2:14 A.M.';[...A].forEach((ch,i)=>later(st,300+i*55,()=>{a.textContent+=ch;}));const o=300+A.length*55+250;[...B].forEach((ch,i)=>later(st,o+i*65,()=>{b.textContent+=ch;}));return o+B.length*65+2200;}},
+{cat:'film',bg:'forest',name:'Lower third',aka:'Name title, name strap, chyron',
+ what:'A name and role slide in at the bottom left to introduce someone, then slide back out.',
+ seen:'Documentaries, interviews, news',
+ ask:'Lower third: a thin accent bar grows up, then the name (bold caps) and role (smaller, regular) slide out from behind it, hold 3 seconds, slide back out.',
+ run(st){st.classList.add('free');st.innerHTML='<div class="lt"><div class="lt-bar"></div><div class="lt-text"><div class="lt-name">MARCUS REED</div><div class="lt-role">Pipefitter · 22 years</div></div></div>';later(st,3300,()=>st.firstElementChild.classList.add('out'));return 4300;}},
+{cat:'film',bg:'city',name:'Neon sign',aka:'Glow text, neon flicker',
+ what:'Glowing tube-light letters that stutter on like a real neon sign.',
+ seen:'Nightlife, synthwave, music videos',
+ ask:'Neon text: pink glow with several layers of outer glow, flickers on like a sign warming up, tall condensed font.',
+ run(st){const c=put(st,'neon','mid');c.textContent='BUILT IT MYSELF';return 5000;}},
+{cat:'film',bg:'dusk',name:'Outline to fill',aka:'Hollow text, stroke text with fill wipe',
+ what:'Huge hollow outlined letters, then the solid fill wipes in from left to right.',
+ seen:'Sports promos, fitness, bold brand titles',
+ ask:'Outline-to-fill: huge hollow outlined text, then a solid fill wipes in left to right.',
+ run(st){const c=put(st,'olf','mid');c.textContent='MYSELF.';return 3900;}},
+{cat:'film',bg:'shop',name:'Metallic shine',aka:'Gold text, light sweep, glint',
+ what:'Gold letters with a bright glint sliding across them.',
+ seen:'Awards, luxury, epic and fantasy titles',
+ ask:'Gold metallic title with a light glint sweeping across every few seconds, serif caps.',
+ run(st){const c=put(st,'shine','mid');c.textContent='BUILT IT MYSELF';return 5200;}},
+{cat:'film',bg:'sea',name:'Text behind subject',aka:'Depth text, behind-the-person text',
+ what:'Big text sits behind the person, so they stand in front of it. Needs the person cut out of the video (a mask).',
+ seen:'Instagram Reels, fitness and fashion edits, YouTube intros',
+ ask:'Text-behind-subject: a huge title placed behind me, with me cut out (masked) so I stand in front of the letters; the text rises in slightly.',
+ run(st){st.classList.add('free');st.innerHTML='<div class="bh-text">MYSELF</div><svg class="bh-person" viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><circle cx="50" cy="45" r="13"/><path d="M17 100 C19 73 34 63 50 63 C66 63 81 73 83 100Z"/></svg>';return 4200;}},
+{cat:'film',bg:'steel',name:'Footage inside text',aka:'Knockout text, image-filled text, video mask text',
+ what:'The letters act like windows, with video or color moving inside them on a solid background.',
+ seen:'Openers, brand films, travel reels',
+ ask:'Footage-filled text: giant letters on a solid dark background, with the video playing inside the letters only.',
+ run(st){st.classList.add('ko-stage');const c=put(st,'ko','mid');c.textContent='BUILT';return 8000;}}
+];
+
+/* ---------- build the page ---------- */
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let picked=new Set();
+try{picked=new Set(JSON.parse(localStorage.getItem('capLook.picked')||'[]'));}catch(e){}
+const main=document.getElementById('sections');
+let n=0;
+CATS.forEach(cat=>{
+  const sec=$('section','cat');sec.id=cat.id;
+  sec.append($('h2',null,cat.name),$('p',null,cat.blurb));
+  const grid=$('div','grid');sec.appendChild(grid);main.appendChild(sec);
+  D.filter(d=>d.cat===cat.id).forEach(d=>{
+    n++;d.id='C'+String(n).padStart(2,'0');
+    const card=$('article','card');card.dataset.id=d.id;
+    const fr=$('div','frame');
+    const sc=$('div','scene bg-'+d.bg);const st=$('div','stage');st._t=[];
+    fr.append(sc,st,$('div','tc',d.id));
+    d.stage=st;
+    const b=$('div','body');
+    const tt=$('div','title');tt.append($('span','id',d.id),$('h3',null,d.name));
+    const aka=$('p','aka');aka.innerHTML='<b>Also called:</b> ';aka.append(d.aka);
+    const ask=$('div','ask');
+    const at=$('p','ask-t',d.ask);
+    const btns=$('div','btns');
+    const cp=$('button','primary','Copy this');cp.type='button';
+    const ad=$('button',null,'Save to my list');ad.type='button';
+    cp.addEventListener('click',()=>copy(d.ask,cp,'Copy this'));
+    ad.addEventListener('click',()=>{picked.has(d.id)?picked.delete(d.id):picked.add(d.id);sync();});
+    d.addBtn=ad;d.card=card;
+    btns.append(cp,ad);
+    ask.append($('div','ask-l','Copy this and paste it to Claude'),at,btns);
+    b.append(tt,aka,$('p','what',d.what),$('p','seen','Seen in: '+d.seen),ask);
+    card.append(fr,b);grid.appendChild(card);
+  });
+});
+
+/* ---------- playback ---------- */
+function stop(d){const st=d.stage;st._t.forEach(clearTimeout);st._t=[];if(st._raf)cancelAnimationFrame(st._raf);st._raf=0;}
+function play(d){stop(d);const st=d.stage;st.className='stage';st.innerHTML='';const dur=d.run(st);if(!RM)later(st,dur,()=>play(d));}
+const io=new IntersectionObserver(es=>es.forEach(e=>{const d=D.find(x=>x.card===e.target);if(!d)return;if(e.isIntersecting){if(!d.on){d.on=true;play(d);}}else{d.on=false;stop(d);}}),{threshold:.2});
+D.forEach(d=>{play(d);io.observe(d.card);});
+
+/* ---------- copy + tray ---------- */
+function copy(text,btn,label){
+  const done=()=>{btn.textContent='Copied';setTimeout(()=>btn.textContent=label,1400);};
+  try{navigator.clipboard.writeText(text).then(done,()=>fallback(btn));}catch(e){fallback(btn);}
+}
+function fallback(btn){const p=btn.closest('.ask,.tray-in');const el=p&&(p.querySelector('.ask-t')||p.querySelector('textarea'));if(el){if(el.select){el.closest('.tray-out').hidden=false;document.getElementById('trayShow').textContent='Hide my list';el.select();}else{const r=document.createRange();r.selectNodeContents(el);const s=getSelection();s.removeAllRanges();s.addRange(r);}}btn.textContent='Selected: press Ctrl+C';setTimeout(()=>btn.textContent=btn.id==='trayCopy'?'Copy my list':'Copy this',2200);}
+const tray=document.getElementById('tray'),sum=document.getElementById('traySum'),txt=document.getElementById('trayText'),out=document.getElementById('trayOut');
+function combined(){const sel=D.filter(d=>picked.has(d.id));return 'Caption style I want (mix these):\n'+sel.map(d=>'- '+d.name+' ('+d.id+'): '+d.ask).join('\n');}
+function sync(){
+  D.forEach(d=>{const on=picked.has(d.id);d.addBtn.classList.toggle('on',on);d.addBtn.textContent=on?'Saved ✓':'Save to my list';d.card.classList.toggle('added',on);});
+  const k=picked.size;tray.hidden=k===0;
+  const names=D.filter(d=>picked.has(d.id)).map(d=>d.name).join(', ');
+  sum.innerHTML='';sum.append(k+' in your list ');const sp=$('span',null,names);sum.appendChild(sp);
+  txt.value=combined();
+  try{localStorage.setItem('capLook.picked',JSON.stringify([...picked]));}catch(e){}
+}
+document.getElementById('trayShow').addEventListener('click',e=>{out.hidden=!out.hidden;e.target.textContent=out.hidden?'Show my list':'Hide my list';});
+document.getElementById('trayCopy').addEventListener('click',e=>copy(combined(),e.target,'Copy my list'));
+document.getElementById('trayClear').addEventListener('click',()=>{picked.clear();sync();});
+picked=new Set([...picked].filter(id=>D.some(d=>d.id===id)));
+sync();
+})();
+</script>
+
+</body>
+</html>
